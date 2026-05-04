@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audiogrammes — Classe</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #162032;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --text: #e8f0fe;
+    --muted: #4a6080;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 0.9rem 1.5rem 0.6rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2vw, 1.6rem);
+    margin-bottom: 0.1rem;
+  }
+  .subtitle { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  .layout { display: flex; flex: 1; min-height: 0; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-top {
+    padding: 0.6rem 0.75rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .sidebar-top span { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .sbtns { display: flex; gap: 0.25rem; }
+  .mini-btn {
+    padding: 0.12rem 0.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .eleve-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    padding: 0.6rem;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .eleve-btn {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-family: 'DM Mono', monospace;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.1s;
+    position: relative;
+    user-select: none;
+  }
+  .eleve-btn:hover:not(.no-data) { border-color: #fff; color: #fff; }
+  .eleve-btn.active { color: #000; font-weight: 600; }
+  .eleve-btn.solo { outline: 2px solid #fff; outline-offset: -2px; }
+  .eleve-btn.no-data { opacity: 0.2; cursor: default; pointer-events: none; }
+  .dot { position: absolute; bottom: 1px; right: 2px; width: 3px; height: 3px; border-radius: 50%; }
+
+  .fiche {
+    flex: 1;
+    margin: 0.6rem;
+    padding: 0.55rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 0.6rem;
+    color: var(--muted);
+    line-height: 1.65;
+    overflow-y: auto;
+  }
+  .fiche-name { font-size: 0.68rem; color: var(--accent); font-weight: 500; margin-bottom: 0.3rem; }
+  .fiche-row { display: flex; justify-content: space-between; }
+  .fiche-val { color: var(--text); }
+  .fiche-hint { margin-top: 0.4rem; font-size: 0.52rem; color: #1e3050; }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; padding: 0.9rem 1.2rem 0.7rem; min-width: 0; }
+
+  .top-bar { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.8rem; align-items: center; flex-shrink: 0; }
+  .tab-group { display: flex; gap: 0.2rem; }
+  .tab {
+    padding: 0.3rem 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--text); }
+  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  .vsep { width: 1px; height: 24px; background: var(--border); margin: 0 0.3rem; }
+  .btn {
+    padding: 0.28rem 0.7rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.on { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.06); }
+
+  .chart-wrap {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    position: relative;
+    min-height: 0;
+  }
+  canvas { position: absolute; inset: 1rem 0.8rem 0.8rem; width: calc(100% - 1.6rem); height: calc(100% - 1.8rem); display: block; }
+
+  .info-bar {
+    display: flex;
+    gap: 1.2rem;
+    margin-top: 0.55rem;
+    font-size: 0.6rem;
+    color: var(--muted);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .info-stat span { color: var(--accent); }
+
+  .tooltip {
+    position: fixed;
+    background: #060a14;
+    border: 1px solid var(--accent);
+    padding: 0.4rem 0.65rem;
+    font-size: 0.63rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.08s;
+    z-index: 999;
+    line-height: 1.7;
+    max-width: 220px;
+  }
+  .tooltip.show { opacity: 1; }
+  .tt-name { color: var(--accent); font-weight: 600; margin-bottom: 0.1rem; }
+  hr.tt { border: none; border-top: 1px solid var(--border); margin: 3px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Audiogrammes de classe</h1>
+  <p class="subtitle">Seuils d'audibilité · 32 élèves · 250 – 8000 Hz</p>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <span>Élèves</span>
+      <div class="sbtns">
+        <button class="mini-btn" onclick="selectAll()">Tous</button>
+        <button class="mini-btn" onclick="clearAll()">Aucun</button>
+      </div>
+    </div>
+    <div class="eleve-grid" id="eleve-grid"></div>
+    <div class="fiche" id="fiche">
+      <div style="font-size:0.58rem;color:#2a4060">Survolez ou cliquez<br>un élève pour sa fiche</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top-bar">
+      <div class="tab-group">
+        <button class="tab active" onclick="setView('all')">Les deux</button>
+        <button class="tab" onclick="setView('right')">Droite</button>
+        <button class="tab" onclick="setView('left')">Gauche</button>
+        <button class="tab" onclick="setView('mean')">Moyennes</button>
+      </div>
+      <div class="vsep"></div>
+      <button class="btn on" id="btn-zones" onclick="toggleZones()">Zones</button>
+      <button class="btn" id="btn-labels" onclick="toggleLabels()">Étiquettes</button>
+    </div>
+
+    <div class="chart-wrap" id="chart-wrap">
+      <canvas id="chart"></canvas>
+    </div>
+
+    <div class="info-bar">
+      <div class="info-stat">Affichés: <span id="stat0">—</span></div>
+      <div class="info-stat">&gt;20 dB: <span id="stat1">—</span></div>
+      <div class="info-stat">Moy. 1kHz: <span id="stat2">—</span></div>
+      <div class="info-stat">Oreille + affectée: <span id="stat3">—</span></div>
+      <div class="info-stat" style="margin-left:auto">○ Droite &nbsp;× Gauche &nbsp;<span style="letter-spacing:2px;color:#555">—·—</span> Gauche (tirets)</div>
+    </div>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tt-name" id="tt-name"></div>
+  <div id="tt-body"></div>
+</div>
+
+<script>
+const FREQS = [250,500,1000,2000,4000,6000,8000];
+const DB_MIN = -20, DB_MAX = 100;
+
+const RAW = [
+  {id:1,  rd:[40,40,40,15,15,25,15], lg:[25,15,15,15,15,20,10], factors:"Oreille droite bouchée, krav maga", duration:"30–60 min/j", level:"Très élevé"},
+  {id:2,  rd:[-5,-4,-6,-8,-3,-5,-7], lg:[-6,-3,-4,-5,-3,-2,-8], factors:"Double otite enfant", duration:"0–1h/j", level:"Moyen"},
+  {id:3,  rd:[55,30,25,50,25,45,30], lg:[35,15,15,40,35,30,25], factors:"Aucun", duration:"30 min/j", level:"Moyen"},
+  {id:4,  rd:[0,5,10,10,10,15,5],    lg:[0,5,10,10,10,15,5],    factors:"Aucun", duration:"<15 min/j", level:"Bas-Moyen"},
+  {id:5,  rd:[7,7,8,15,15,14,13],    lg:[5,12,12,14,16,15,15],  factors:"Otites à répétition", duration:"2–3h/j", level:"Moyen"},
+  {id:6,  rd:[15,0,5,0,0,5,20],      lg:[15,15,35,15,5,10,30],  factors:"Aucun", duration:"3h/j", level:"Fort"},
+  {id:7,  rd:[25,20,25,20,10,25,35], lg:[20,15,20,15,10,10,20], factors:"Aucun", duration:"1h/j", level:"Moyen"},
+  {id:8,  rd:[22,21,16,12,23,25,27], lg:[32,28,15,16,29,31,33], factors:"1 ou 2 otites", duration:"2h/j", level:"Moyen à fort"},
+  {id:9,  rd:[14,15,16,3,2,0,-4],    lg:[8,18,15,6,7,5,-2],     factors:"Aucun", duration:"5–6h/j", level:"Bas"},
+  {id:10, rd:[-3,9,12,14,24,25,25],  lg:[2,17,18,25,36,30,26],  factors:"Sport aquatique", duration:"2h30/j", level:"Moyen"},
+  {id:11, rd:[20,20,15,15,15,30,35], lg:[15,15,10,10,15,20,35], factors:"Aucun", duration:"1h30/j", level:"Moyen à fort"},
+  {id:12, rd:[-2,2,7,0,-1,-1,-1],    lg:[8,11,8,-4,-7,-1,3],    factors:"Otites, natation, waterpolo, rugby", duration:"10 min/j", level:"Moyen"},
+  {id:13, rd:[-6,-2,-4,-7,-5,-6,-9], lg:[-4,-5,-5,-4,-1,-3,-8], factors:"Grand-mère: implant cochléaire", duration:"0–10 min/j", level:"Moyen"},
+  {id:14, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
+  {id:15, rd:[16,13,10,6,6,0,-4],    lg:[8,9,9,4,5,12,18],      factors:"Aucun", duration:"1h30/j", level:"Moyen"},
+  {id:16, rd:[10,10,1,10,10,30,35],  lg:[10,10,1,10,15,30,15],  factors:"Aucun", duration:"3h30/j", level:"Moyen"},
+  {id:17, rd:[25,15,15,15,20,25,20], lg:[40,15,10,15,20,25,15], factors:"Otites à répétition", duration:"2h/j", level:"Moyen"},
+  {id:18, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
+  {id:19, rd:[12,20,20,18,10,7,4],   lg:[6,14,15,13,8,6,4],     factors:"Aucun", duration:"45 min/j", level:"Moyen"},
+  {id:20, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
+  {id:21, rd:[12,20,20,18,10,7,4],   lg:[6,14,15,13,8,6,4],     factors:"Aucun", duration:"45 min/j", level:"Moyen"},
+  {id:22, rd:[20,32,33,14,18,14,12], lg:[19,19,23,16,13,13,12], factors:"Aucun", duration:"2–3h/j", level:"Moyen"},
+  {id:23, rd:[5,5,0,0,5,10,15],      lg:[5,5,0,0,5,10,20],      factors:"Aucun", duration:"1h30/j", level:"Moyen"},
+  {id:24, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
+  {id:25, rd:[34,32,28,18,22,21,21], lg:[35,34,33,14,17,19,22], factors:"Judo", duration:"Jamais", level:"Moyen"},
+  {id:26, rd:[10,5,5,5,10,10,15],    lg:[10,5,5,5,10,10,15],    factors:"Aucun", duration:"5h/j", level:"Moyen"},
+  {id:27, rd:[14,6,-1,2,-1,2,6],     lg:[15,10,-3,17,14,10,4],  factors:"Otites (3×), rugby", duration:"Très peu", level:"Moyen"},
+  {id:28, rd:[11,12,15,20,14,7,1],   lg:[7,7,14,18,15,10,6],    factors:"Légère douleur oreilles", duration:"≤1h/j", level:"Fort"},
+  {id:29, rd:[-3,1,2,-6,4,1,-6],     lg:[-4,0,-2,-3,3,3,1],     factors:"Otite récente oreille droite", duration:"3h/j", level:"Moyen ~70 dB"},
+  {id:30, rd:[15,5,5,10,10,15,10],   lg:[10,5,5,5,10,15,15],    factors:"Musique violente (techno, hyperpop)", duration:"1–2h/j", level:"Fort"},
+  {id:31, rd:[-10,-1,5,9,-1,null,-3],lg:[-10,1,7,8,0,null,-6],  factors:"Aucun", duration:"3h/j", level:"Bas à moyen"},
+  {id:32, rd:[6,7,5,9,3,9,9],        lg:[-2,3,14,10,5,6,12],    factors:"Aucun", duration:"2h/j", level:"Moyen à fort"},
+];
+
+const hasData = e => !e.rd.every(v => v === null);
+const color = id => `hsl(${(id * 137.508) % 360},68%,56%)`;
+
+let selected = new Set(RAW.filter(hasData).map(e => e.id));
+let soloId = null;
+let currentView = 'all';
+let showZones = true;
+let showLabels = false;
+let hoveredId = null;
+
+/* ── Sidebar ── */
+function buildGrid() {
+  const grid = document.getElementById('eleve-grid');
+  for (const e of RAW) {
+    const btn = document.createElement('button');
+    btn.className = 'eleve-btn' + (hasData(e) ? '' : ' no-data');
+    btn.dataset.id = e.id;
+    btn.textContent = e.id;
+    if (hasData(e)) {
+      const dot = document.createElement('div');
+      dot.className = 'dot';
+      dot.style.background = color(e.id);
+      btn.appendChild(dot);
+      btn.addEventListener('click', ev => {
+        if (ev.shiftKey) {
+          soloId = soloId === e.id ? null : e.id;
+        } else {
+          soloId = null;
+          selected.has(e.id) ? selected.delete(e.id) : selected.add(e.id);
+        }
+        refreshGrid();
+        showFiche(e);
+        drawChart();
+      });
+      btn.addEventListener('mouseenter', () => showFiche(e));
+    }
+    grid.appendChild(btn);
+  }
+  refreshGrid();
+}
+
+function refreshGrid() {
+  document.querySelectorAll('.eleve-btn').forEach(btn => {
+    const id = +btn.dataset.id;
+    const e = RAW.find(x => x.id === id);
+    if (!hasData(e)) return;
+    const on = soloId ? soloId === id : selected.has(id);
+    btn.classList.toggle('active', on);
+    btn.classList.toggle('solo', soloId === id);
+    btn.style.background = on ? color(id) : '';
+  });
+  updateStats();
+}
+
+function showFiche(e) {
+  const fiche = document.getElementById('fiche');
+  if (!hasData(e)) { fiche.innerHTML = '<div style="color:#1e3050">Pas de données</div>'; return; }
+  const avg = arr => { const v = arr.filter(x=>x!==null); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1) : '—'; };
+  fiche.innerHTML = `
+    <div class="fiche-name">Élève ${e.id}</div>
+    <div class="fiche-row"><span>Moy. droite</span><span class="fiche-val">${avg(e.rd)} dB</span></div>
+    <div class="fiche-row"><span>Moy. gauche</span><span class="fiche-val">${avg(e.lg)} dB</span></div>
+    <div class="fiche-row"><span>Écoute/j</span><span class="fiche-val">${e.duration}</span></div>
+    <div class="fiche-row"><span>Niveau</span><span class="fiche-val">${e.level}</span></div>
+    <div style="margin-top:0.35rem">${e.factors}</div>
+    <div class="fiche-hint">Shift+clic = vue isolée</div>
+  `;
+}
+
+function selectAll() {
+  soloId = null;
+  selected = new Set(RAW.filter(hasData).map(e => e.id));
+  refreshGrid(); drawChart();
+}
+function clearAll() {
+  soloId = null;
+  selected = new Set();
+  refreshGrid(); drawChart();
+}
+
+/* ── Chart ── */
+const canvas = document.getElementById('chart');
+const ctx = canvas.getContext('2d');
+const wrap = document.getElementById('chart-wrap');
+
+function dims() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  return {w, h, dpr};
+}
+function margins() { return {t:18, r:14, b:44, l:56}; }
+const fx = (f, x0, pw) => x0 + (Math.log10(f) - Math.log10(250)) / (Math.log10(8000) - Math.log10(250)) * pw;
+const fy = (db, y0, ph) => y0 + (db - DB_MIN) / (DB_MAX - DB_MIN) * ph;
+
+function drawChart() {
+  const {w, h, dpr} = dims();
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  const m = margins();
+  const pw = w - m.l - m.r, ph = h - m.t - m.b;
+  const x0 = m.l, y0 = m.t;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Zones
+  if (showZones) {
+    const zs = [
+      {a:-20,b:20,c:'rgba(0,212,255,0.04)',lbl:'Normal (≤20 dB)'},
+      {a:20,b:40,c:'rgba(255,209,102,0.06)',lbl:'Léger'},
+      {a:40,b:70,c:'rgba(255,107,107,0.07)',lbl:'Modéré'},
+      {a:70,b:100,c:'rgba(180,50,50,0.09)',lbl:'Sévère'},
+    ];
+    for (const z of zs) {
+      const yt = fy(z.a,y0,ph), yb = fy(z.b,y0,ph);
+      ctx.fillStyle = z.c; ctx.fillRect(x0, yt, pw, yb-yt);
+      ctx.fillStyle='rgba(80,130,180,0.22)'; ctx.font='8.5px DM Mono,monospace'; ctx.textAlign='left';
+      ctx.fillText(z.lbl, x0+3, yt+10);
+    }
+    // 20 dB line
+    ctx.strokeStyle='rgba(0,212,255,0.15)'; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(x0, fy(20,y0,ph)); ctx.lineTo(x0+pw, fy(20,y0,ph)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Grid
+  for (let db=DB_MIN; db<=DB_MAX; db+=10) {
+    const y = fy(db,y0,ph);
+    ctx.strokeStyle='#18253a'; ctx.lineWidth=1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x0+pw,y); ctx.stroke();
+    ctx.fillStyle='#3a5570'; ctx.font='9.5px DM Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(db+'dB', x0-4, y+3.5);
+  }
+  for (const f of FREQS) {
+    const x = fx(f,x0,pw);
+    ctx.strokeStyle='#18253a'; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+ph); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#3a5570'; ctx.font='9.5px DM Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText(f>=1000?(f/1000)+'k':f, x, y0+ph+15);
+  }
+  ctx.fillStyle='#2a4060'; ctx.font='10px DM Mono,monospace'; ctx.textAlign='center';
+  ctx.fillText('Fréquence (Hz)', x0+pw/2, y0+ph+32);
+  ctx.save(); ctx.translate(11, y0+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Seuil (dB)', 0, 0); ctx.restore();
+
+  if (currentView === 'mean') { drawMeans(x0,y0,pw,ph); return; }
+
+  const activeIds = soloId ? [soloId] : [...selected];
+
+  // Dim non-selected
+  if (!soloId) {
+    for (const e of RAW) {
+      if (hasData(e) && !selected.has(e.id)) drawLines(e, x0, y0, pw, ph, 0.03, false);
+    }
+  }
+
+  // Active lines
+  for (const e of RAW) {
+    if (!hasData(e) || !activeIds.includes(e.id)) continue;
+    const hov = e.id === hoveredId;
+    const n = activeIds.length;
+    const alpha = hov ? 1 : (n === 1 ? 0.9 : n <= 4 ? 0.75 : 0.55);
+    drawLines(e, x0, y0, pw, ph, alpha, hov || n <= 5);
+  }
+}
+
+function drawLines(e, x0, y0, pw, ph, alpha, thick) {
+  const c = color(e.id);
+  const sides = currentView==='all'?['rd','lg']:currentView==='right'?['rd']:['lg'];
+  for (const side of sides) {
+    const data = e[side];
+    const pts = FREQS.map((f,i) => data[i]!==null ? {x:fx(f,x0,pw), y:fy(data[i],y0,ph), v:data[i]} : null).filter(Boolean);
+    if (pts.length < 2) continue;
+
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = c;
+    ctx.lineWidth = thick ? 2 : 1;
+    ctx.setLineDash(side==='lg' ? [5,3] : []);
+    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    for (const p of pts) {
+      ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = thick ? 1.5 : 1;
+      if (side === 'rd') {
+        ctx.beginPath(); ctx.arc(p.x, p.y, thick ? 3.5 : 2, 0, Math.PI*2); ctx.fill();
+      } else {
+        const r = thick ? 4 : 2.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x-r, p.y-r); ctx.lineTo(p.x+r, p.y+r);
+        ctx.moveTo(p.x+r, p.y-r); ctx.lineTo(p.x-r, p.y+r);
+        ctx.stroke();
+      }
+    }
+
+    if (showLabels && thick) {
+      ctx.font = '9px DM Mono,monospace'; ctx.fillStyle = c; ctx.textAlign = 'left';
+      ctx.globalAlpha = Math.min(alpha * 1.2, 1);
+      ctx.fillText('É'+e.id, pts[pts.length-1].x+6, pts[pts.length-1].y-4);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawMeans(x0,y0,pw,ph) {
+  const activeIds = soloId ? [soloId] : [...selected];
+  const active = RAW.filter(e => activeIds.includes(e.id) && hasData(e));
+  if (!active.length) return;
+  const sides = currentView==='all'?['rd','lg']:currentView==='right'?['rd']:['lg'];
+  const cs = ['#00d4ff','#ff6b6b'], dashes = [[],[5,3]], labels=['Droite (moy.)','Gauche (moy.)'];
+  for (let s=0;s<sides.length;s++) {
+    const key = sides[s];
+    const means = FREQS.map((_,i) => {
+      const vs = active.map(e=>e[key][i]).filter(v=>v!==null);
+      return vs.length ? vs.reduce((a,b)=>a+b,0)/vs.length : null;
+    });
+    const pts = FREQS.map((f,i) => means[i]!==null ? {x:fx(f,x0,pw),y:fy(means[i],y0,ph),v:means[i]} : null).filter(Boolean);
+    if (pts.length<2) continue;
+    ctx.strokeStyle=cs[s]; ctx.lineWidth=2.5; ctx.setLineDash(dashes[s]);
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
+    ctx.stroke(); ctx.setLineDash([]);
+    for (const p of pts) {
+      ctx.beginPath(); ctx.arc(p.x,p.y,4.5,0,Math.PI*2); ctx.fillStyle=cs[s]; ctx.fill();
+      ctx.fillStyle='#000'; ctx.font='bold 8px DM Mono'; ctx.textAlign='center';
+      ctx.fillText(Math.round(p.v), p.x, p.y-8);
+    }
+  }
+  // mini legend
+  const lx=x0+8, ly=y0+8;
+  for (let i=0;i<sides.length;i++) {
+    ctx.strokeStyle=cs[i]; ctx.setLineDash(dashes[i]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(lx,ly+i*16+5); ctx.lineTo(lx+16,ly+i*16+5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='#cde'; ctx.font='10px DM Mono'; ctx.textAlign='left';
+    ctx.fillText(labels[i], lx+20, ly+i*16+9);
+  }
+}
+
+/* ── Controls ── */
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['all','right','left','mean'][i]===v));
+  drawChart();
+}
+function toggleZones()  { showZones  = !showZones;  document.getElementById('btn-zones').classList.toggle('on',showZones);  drawChart(); }
+function toggleLabels() { showLabels = !showLabels; document.getElementById('btn-labels').classList.toggle('on',showLabels); drawChart(); }
+
+/* ── Stats ── */
+function updateStats() {
+  const activeIds = soloId ? [soloId] : [...selected];
+  const active = RAW.filter(e => activeIds.includes(e.id) && hasData(e));
+  document.getElementById('stat0').textContent = active.length;
+  if (!active.length) { ['stat1','stat2','stat3'].forEach(id=>document.getElementById(id).textContent='—'); return; }
+  document.getElementById('stat1').textContent =
+    active.filter(e=>[...e.rd,...e.lg].filter(v=>v!==null).some(v=>v>20)).length+'/'+active.length;
+  const i1k = FREQS.indexOf(1000);
+  const vs = active.flatMap(e=>[e.rd[i1k],e.lg[i1k]]).filter(v=>v!==null);
+  document.getElementById('stat2').textContent = vs.length ? (vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1)+' dB' : '—';
+  const avg = arr => { const v=arr.filter(x=>x!==null); return v.reduce((a,b)=>a+b,0)/v.length; };
+  const rdA = active.map(e=>avg(e.rd)).reduce((a,b)=>a+b,0)/active.length;
+  const lgA = active.map(e=>avg(e.lg)).reduce((a,b)=>a+b,0)/active.length;
+  document.getElementById('stat3').textContent = rdA>lgA ? 'Droite' : 'Gauche';
+}
+
+/* ── Tooltip ── */
+const tooltip = document.getElementById('tooltip');
+canvas.addEventListener('mousemove', ev => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+  const m = margins();
+  const pw = canvas.clientWidth-m.l-m.r, ph = canvas.clientHeight-m.t-m.b;
+  const x0=m.l, y0=m.t;
+  const activeIds = soloId ? [soloId] : [...selected];
+
+  let found=null, best=16;
+  for (const e of RAW) {
+    if (!hasData(e) || !activeIds.includes(e.id)) continue;
+    for (const side of ['rd','lg']) {
+      e[side].forEach((v,i) => {
+        if (v===null) return;
+        const d = Math.hypot(mx-fx(FREQS[i],x0,pw), my-fy(v,y0,ph));
+        if (d<best) { best=d; found={e,side,f:FREQS[i],db:v}; }
+      });
+    }
+  }
+  if (found) {
+    hoveredId = found.e.id;
+    document.getElementById('tt-name').textContent = `Élève ${found.e.id} · ${found.side==='rd'?'Oreille droite':'Oreille gauche'}`;
+    document.getElementById('tt-body').innerHTML =
+      `${found.f} Hz → <strong style="color:var(--accent)">${found.db} dB</strong><hr class="tt">${found.e.factors}<br>${found.e.duration} · ${found.e.level}`;
+    tooltip.style.left=(ev.clientX+14)+'px';
+    tooltip.style.top=(ev.clientY-10)+'px';
+    tooltip.classList.add('show');
+  } else {
+    hoveredId=null; tooltip.classList.remove('show');
+  }
+  drawChart();
+});
+canvas.addEventListener('mouseleave', () => { hoveredId=null; tooltip.classList.remove('show'); drawChart(); });
+
+buildGrid(); drawChart();
+window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>
