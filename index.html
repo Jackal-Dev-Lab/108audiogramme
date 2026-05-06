@@ -3,583 +3,728 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audiogrammes — Classe</title>
+<title>Audiogrammes · Classes 104/109/111/108</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0e1a;
-    --surface: #111827;
-    --surface2: #162032;
-    --border: #1e2d45;
-    --accent: #00d4ff;
-    --text: #e8f0fe;
-    --muted: #4a6080;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'DM Mono', monospace;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  header {
-    padding: 0.9rem 1.5rem 0.6rem;
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(1rem, 2vw, 1.6rem);
-    margin-bottom: 0.1rem;
-  }
-  .subtitle { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-
-  .layout { display: flex; flex: 1; min-height: 0; }
-
-  /* ── Sidebar ── */
-  .sidebar {
-    width: 210px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--border);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .sidebar-top {
-    padding: 0.6rem 0.75rem 0.4rem;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-shrink: 0;
-  }
-  .sidebar-top span { font-size: 0.6rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-  .sbtns { display: flex; gap: 0.25rem; }
-  .mini-btn {
-    padding: 0.12rem 0.4rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.58rem;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-  .eleve-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 3px;
-    padding: 0.6rem;
-    overflow-y: auto;
-    flex-shrink: 0;
-  }
-  .eleve-btn {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.6rem;
-    font-family: 'DM Mono', monospace;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.1s;
-    position: relative;
-    user-select: none;
-  }
-  .eleve-btn:hover:not(.no-data) { border-color: #fff; color: #fff; }
-  .eleve-btn.active { color: #000; font-weight: 600; }
-  .eleve-btn.solo { outline: 2px solid #fff; outline-offset: -2px; }
-  .eleve-btn.no-data { opacity: 0.2; cursor: default; pointer-events: none; }
-  .dot { position: absolute; bottom: 1px; right: 2px; width: 3px; height: 3px; border-radius: 50%; }
-
-  .fiche {
-    flex: 1;
-    margin: 0.6rem;
-    padding: 0.55rem;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    font-size: 0.6rem;
-    color: var(--muted);
-    line-height: 1.65;
-    overflow-y: auto;
-  }
-  .fiche-name { font-size: 0.68rem; color: var(--accent); font-weight: 500; margin-bottom: 0.3rem; }
-  .fiche-row { display: flex; justify-content: space-between; }
-  .fiche-val { color: var(--text); }
-  .fiche-hint { margin-top: 0.4rem; font-size: 0.52rem; color: #1e3050; }
-
-  /* ── Main ── */
-  .main { flex: 1; display: flex; flex-direction: column; padding: 0.9rem 1.2rem 0.7rem; min-width: 0; }
-
-  .top-bar { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.8rem; align-items: center; flex-shrink: 0; }
-  .tab-group { display: flex; gap: 0.2rem; }
-  .tab {
-    padding: 0.3rem 0.8rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.12s;
-  }
-  .tab:hover { border-color: var(--accent); color: var(--text); }
-  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
-  .vsep { width: 1px; height: 24px; background: var(--border); margin: 0 0.3rem; }
-  .btn {
-    padding: 0.28rem 0.7rem;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.62rem;
-    border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.1s;
-  }
-  .btn:hover { border-color: var(--accent); color: var(--accent); }
-  .btn.on { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.06); }
-
-  .chart-wrap {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    position: relative;
-    min-height: 0;
-  }
-  canvas { position: absolute; inset: 1rem 0.8rem 0.8rem; width: calc(100% - 1.6rem); height: calc(100% - 1.8rem); display: block; }
-
-  .info-bar {
-    display: flex;
-    gap: 1.2rem;
-    margin-top: 0.55rem;
-    font-size: 0.6rem;
-    color: var(--muted);
-    flex-wrap: wrap;
-    flex-shrink: 0;
-  }
-  .info-stat span { color: var(--accent); }
-
-  .tooltip {
-    position: fixed;
-    background: #060a14;
-    border: 1px solid var(--accent);
-    padding: 0.4rem 0.65rem;
-    font-size: 0.63rem;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.08s;
-    z-index: 999;
-    line-height: 1.7;
-    max-width: 220px;
-  }
-  .tooltip.show { opacity: 1; }
-  .tt-name { color: var(--accent); font-weight: 600; margin-bottom: 0.1rem; }
-  hr.tt { border: none; border-top: 1px solid var(--border); margin: 3px 0; }
+:root{--bg:#080d18;--s1:#0f1824;--s2:#131e2e;--s3:#182438;--b1:#1e2d45;--b2:#243550;--acc:#00d4ff;--acc2:#ff6b6b;--acc3:#ffd166;--acc4:#06d6a0;--text:#e8f0fe;--mu:#4a6080;--mu2:#2a3f5f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+/* Header */
+header{padding:.7rem 1.2rem .5rem;border-bottom:1px solid var(--b1);flex-shrink:0;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap}
+h1{font-family:'Playfair Display',serif;font-size:1.4rem;letter-spacing:-.02em;white-space:nowrap}
+.hstats{display:flex;gap:1rem;font-size:.6rem;color:var(--mu)}
+.hstat span{color:var(--acc)}
+/* Layout */
+.layout{display:flex;flex:1;min-height:0}
+/* Sidebar */
+.sidebar{width:240px;flex-shrink:0;border-right:1px solid var(--b1);background:var(--s1);display:flex;flex-direction:column;overflow:hidden}
+.sb-tabs{display:flex;border-bottom:1px solid var(--b1);flex-shrink:0}
+.sb-tab{flex:1;padding:.4rem .3rem;font-family:'DM Mono',monospace;font-size:.6rem;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--mu);cursor:pointer;transition:all .12s;text-align:center}
+.sb-tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.sb-tab:hover{color:var(--text)}
+/* Panel: élèves */
+.panel{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.panel-section{padding:.5rem .6rem .2rem;flex-shrink:0}
+.panel-section-title{font-size:.55rem;color:var(--mu2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.4rem}
+.search-box{width:100%;padding:.3rem .5rem;background:var(--s2);border:1px solid var(--b1);color:var(--text);font-family:'DM Mono',monospace;font-size:.65rem;margin-bottom:.4rem}
+.search-box:focus{outline:none;border-color:var(--acc)}
+.class-filters{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.4rem}
+.cf-btn{padding:.2rem .5rem;font-family:'DM Mono',monospace;font-size:.58rem;border:1px solid var(--b1);background:transparent;color:var(--mu);cursor:pointer;transition:all .1s}
+.cf-btn.on{border-color:currentColor}
+.cf-btn.c104{color:#00d4ff}.cf-btn.c111{color:#ffd166}.cf-btn.c108{color:#06d6a0}
+.cf-btn.c104.on{background:rgba(0,212,255,.12)}.cf-btn.c111.on{background:rgba(255,209,102,.12)}.cf-btn.c108.on{background:rgba(6,214,160,.12)}
+.sb-actions{display:flex;gap:.25rem;margin-bottom:.4rem}
+.mini-btn{padding:.15rem .4rem;font-family:'DM Mono',monospace;font-size:.58rem;border:1px solid var(--b1);background:transparent;color:var(--mu);cursor:pointer}
+.mini-btn:hover{border-color:var(--acc);color:var(--acc)}
+/* Grid */
+.eleve-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:.4rem .6rem;flex-shrink:0}
+.eb{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.55rem;font-family:'DM Mono',monospace;border:1px solid var(--b1);background:transparent;color:var(--mu);cursor:pointer;position:relative;transition:all .1s;line-height:1.1;text-align:center;padding:1px}
+.eb:hover:not(.no-data){border-color:#fff;color:#fff}
+.eb.active{color:#000;font-weight:600}
+.eb.solo{outline:2px solid #fff;outline-offset:-2px}
+.eb.no-data{opacity:.18;cursor:default;pointer-events:none}
+.eb.hidden{display:none}
+.eb .dot{position:absolute;bottom:1px;right:1px;width:3px;height:3px;border-radius:50%}
+/* Fiche */
+.fiche{margin:.5rem;padding:.5rem;background:var(--s2);border:1px solid var(--b1);font-size:.6rem;color:var(--mu);line-height:1.7;overflow-y:auto;flex:1}
+.fiche-name{font-size:.7rem;color:var(--acc);font-weight:500;margin-bottom:.25rem}
+.fiche-row{display:flex;justify-content:space-between;gap:.3rem}
+.fiche-val{color:var(--text);text-align:right;max-width:60%}
+.fiche-other{margin-top:.3rem;font-size:.58rem;line-height:1.5;border-top:1px solid var(--b1);padding-top:.3rem}
+.fiche-hint{margin-top:.3rem;font-size:.52rem;color:#1e3050}
+/* Panel: filtres */
+.filter-panel{padding:.5rem .6rem;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:.6rem}
+.fp-group{display:flex;flex-direction:column;gap:.3rem}
+.fp-label{font-size:.58rem;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+.fp-btns{display:flex;flex-wrap:wrap;gap:.2rem}
+.fp-btn{padding:.2rem .45rem;font-family:'DM Mono',monospace;font-size:.58rem;border:1px solid var(--b1);background:transparent;color:var(--mu);cursor:pointer;transition:all .1s}
+.fp-btn:hover{border-color:var(--text);color:var(--text)}
+.fp-btn.on{background:rgba(0,212,255,.15);border-color:var(--acc);color:var(--acc)}
+.sort-row{display:flex;flex-direction:column;gap:.3rem}
+.sort-select{width:100%;padding:.3rem .4rem;background:var(--s2);border:1px solid var(--b1);color:var(--text);font-family:'DM Mono',monospace;font-size:.62rem}
+.sort-select:focus{outline:none;border-color:var(--acc)}
+/* Panel: stats */
+.stats-panel{padding:.5rem .6rem;overflow-y:auto;flex:1;font-size:.6rem;color:var(--mu);display:flex;flex-direction:column;gap:.5rem}
+.sp-title{font-size:.62rem;color:var(--acc);font-weight:500;margin-bottom:.1rem}
+.sp-row{display:flex;justify-content:space-between;padding:.15rem 0;border-bottom:1px solid var(--b1)}
+.sp-val{color:var(--text)}
+.sp-bar-wrap{display:flex;align-items:center;gap:.4rem}
+.sp-bar{height:5px;background:var(--acc);border-radius:2px;transition:width .3s}
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;padding:.8rem 1rem .5rem;min-width:0}
+.top-bar{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.7rem;align-items:center;flex-shrink:0}
+.tab-grp{display:flex;gap:.15rem}
+.tab{padding:.28rem .75rem;font-family:'DM Mono',monospace;font-size:.62rem;border:1px solid var(--b1);background:var(--s1);color:var(--mu);cursor:pointer;transition:all .1s}
+.tab:hover{border-color:var(--acc);color:var(--text)}
+.tab.active{background:var(--acc);color:#000;border-color:var(--acc);font-weight:600}
+.vsep{width:1px;height:22px;background:var(--b1);margin:0 .25rem}
+.tbtn{padding:.25rem .65rem;font-family:'DM Mono',monospace;font-size:.6rem;border:1px solid var(--b1);background:transparent;color:var(--mu);cursor:pointer;transition:all .1s}
+.tbtn:hover{border-color:var(--acc);color:var(--acc)}
+.tbtn.on{border-color:var(--acc);color:var(--acc);background:rgba(0,212,255,.07)}
+.chart-wrap{flex:1;background:var(--s1);border:1px solid var(--b1);position:relative;min-height:0}
+canvas{position:absolute;inset:.8rem .7rem .7rem;display:block}
+.info-bar{display:flex;gap:1rem;margin-top:.45rem;font-size:.58rem;color:var(--mu);flex-wrap:wrap;flex-shrink:0;align-items:center}
+.istat span{color:var(--acc)}
+.legend-hint{margin-left:auto;display:flex;gap:.7rem;font-size:.57rem;color:var(--mu2)}
+/* Tooltip */
+.tt{position:fixed;background:#040810;border:1px solid var(--acc);padding:.4rem .65rem;font-size:.62rem;pointer-events:none;opacity:0;transition:opacity .08s;z-index:999;line-height:1.75;max-width:260px}
+.tt.show{opacity:1}
+.tt-name{color:var(--acc);font-weight:600;margin-bottom:.1rem}
+hr.tt{border:none;border-top:1px solid var(--b1);margin:3px 0}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
 </style>
 </head>
 <body>
 
 <header>
   <h1>Audiogrammes de classe</h1>
-  <p class="subtitle">Seuils d'audibilité · 32 élèves · 250 – 8000 Hz</p>
+  <div class="hstats">
+    <div class="hstat">Total: <span id="hs-total">—</span> élèves</div>
+    <div class="hstat">Affichés: <span id="hs-shown">—</span></div>
+    <div class="hstat">&gt;20 dB: <span id="hs-above">—</span></div>
+    <div class="hstat">Moy. 1kHz: <span id="hs-mean1k">—</span></div>
+  </div>
 </header>
 
 <div class="layout">
+  <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="sidebar-top">
-      <span>Élèves</span>
-      <div class="sbtns">
-        <button class="mini-btn" onclick="selectAll()">Tous</button>
-        <button class="mini-btn" onclick="clearAll()">Aucun</button>
+    <div class="sb-tabs">
+      <button class="sb-tab active" onclick="setSbTab('eleves')">Élèves</button>
+      <button class="sb-tab" onclick="setSbTab('filtres')">Filtres</button>
+      <button class="sb-tab" onclick="setSbTab('stats')">Stats</button>
+    </div>
+
+    <!-- PANEL ÉLÈVES -->
+    <div class="panel" id="panel-eleves">
+      <div class="panel-section">
+        <input class="search-box" id="search" placeholder="Rechercher… (ex: otite, plongée)" oninput="applySearch()">
+        <div class="class-filters">
+          <button class="cf-btn c104 on" data-class="104/109" onclick="toggleClass(this)">104/109</button>
+          <button class="cf-btn c111 on" data-class="111" onclick="toggleClass(this)">111</button>
+          <button class="cf-btn c108 on" data-class="108" onclick="toggleClass(this)">108</button>
+        </div>
+        <div class="sb-actions">
+          <button class="mini-btn" onclick="selectAll()">Tous</button>
+          <button class="mini-btn" onclick="clearAll()">Aucun</button>
+          <button class="mini-btn" onclick="invertSel()">Inverser</button>
+        </div>
+      </div>
+      <div class="eleve-grid" id="eleve-grid"></div>
+      <div class="fiche" id="fiche"><div style="color:var(--mu2);font-size:.57rem">Survolez un élève<br>pour sa fiche</div></div>
+    </div>
+
+    <!-- PANEL FILTRES -->
+    <div class="panel" id="panel-filtres" style="display:none">
+      <div class="filter-panel">
+        <div class="fp-group">
+          <div class="fp-label">Niveau d'écoute</div>
+          <div class="fp-btns" id="fp-level">
+            <button class="fp-btn on" data-filter="level" data-val="all" onclick="toggleFilter(this)">Tous</button>
+            <button class="fp-btn" data-filter="level" data-val="bas" onclick="toggleFilter(this)">Bas</button>
+            <button class="fp-btn" data-filter="level" data-val="moyen" onclick="toggleFilter(this)">Moyen</button>
+            <button class="fp-btn" data-filter="level" data-val="fort" onclick="toggleFilter(this)">Fort</button>
+          </div>
+        </div>
+        <div class="fp-group">
+          <div class="fp-label">Activités / Sports</div>
+          <div class="fp-btns" id="fp-activity">
+            <button class="fp-btn on" data-filter="act" data-val="all" onclick="toggleFilter(this)">Tous</button>
+            <button class="fp-btn" data-filter="act" data-val="natation" onclick="toggleFilter(this)">Natation</button>
+            <button class="fp-btn" data-filter="act" data-val="rugby" onclick="toggleFilter(this)">Rugby</button>
+            <button class="fp-btn" data-filter="act" data-val="plongée" onclick="toggleFilter(this)">Plongée</button>
+            <button class="fp-btn" data-filter="act" data-val="judo" onclick="toggleFilter(this)">Judo</button>
+            <button class="fp-btn" data-filter="act" data-val="combat" onclick="toggleFilter(this)">Sport combat</button>
+            <button class="fp-btn" data-filter="act" data-val="musique" onclick="toggleFilter(this)">Musicien</button>
+            <button class="fp-btn" data-filter="act" data-val="avion" onclick="toggleFilter(this)">Avion</button>
+            <button class="fp-btn" data-filter="act" data-val="otite" onclick="toggleFilter(this)">Otites</button>
+            <button class="fp-btn" data-filter="act" data-val="acouphène" onclick="toggleFilter(this)">Acouphènes</button>
+            <button class="fp-btn" data-filter="act" data-val="génétique" onclick="toggleFilter(this)">Facteur génét.</button>
+          </div>
+        </div>
+        <div class="fp-group">
+          <div class="fp-label">Durée d'écoute/j (estimée)</div>
+          <div class="fp-btns" id="fp-dur">
+            <button class="fp-btn on" data-filter="dur" data-val="all" onclick="toggleFilter(this)">Tous</button>
+            <button class="fp-btn" data-filter="dur" data-val="lt1" onclick="toggleFilter(this)">&lt;1h</button>
+            <button class="fp-btn" data-filter="dur" data-val="1to3" onclick="toggleFilter(this)">1–3h</button>
+            <button class="fp-btn" data-filter="dur" data-val="3to6" onclick="toggleFilter(this)">3–6h</button>
+            <button class="fp-btn" data-filter="dur" data-val="gt6" onclick="toggleFilter(this)">&gt;6h</button>
+          </div>
+        </div>
+        <div class="fp-group">
+          <div class="fp-label">Seuil moyen (toutes freq.)</div>
+          <div class="fp-btns" id="fp-threshold">
+            <button class="fp-btn on" data-filter="thr" data-val="all" onclick="toggleFilter(this)">Tous</button>
+            <button class="fp-btn" data-filter="thr" data-val="normal" onclick="toggleFilter(this)">Normal (≤20)</button>
+            <button class="fp-btn" data-filter="thr" data-val="leger" onclick="toggleFilter(this)">Léger (20–40)</button>
+            <button class="fp-btn" data-filter="thr" data-val="mod" onclick="toggleFilter(this)">Modéré (&gt;40)</button>
+          </div>
+        </div>
+        <div class="fp-group sort-row">
+          <div class="fp-label">Trier par</div>
+          <select class="sort-select" id="sort-select" onchange="applySort()">
+            <option value="default">Numéro (défaut)</option>
+            <option value="class">Classe</option>
+            <option value="mean_asc">Seuil moy. ↑ (meilleur)</option>
+            <option value="mean_desc">Seuil moy. ↓ (plus atteint)</option>
+            <option value="dur_asc">Durée écoute ↑</option>
+            <option value="dur_desc">Durée écoute ↓</option>
+            <option value="level">Niveau sonore</option>
+          </select>
+        </div>
+        <div class="fp-group">
+          <div class="fp-label">Asymétrie droite/gauche</div>
+          <div class="fp-btns">
+            <button class="fp-btn on" data-filter="asym" data-val="all" onclick="toggleFilter(this)">Tous</button>
+            <button class="fp-btn" data-filter="asym" data-val="sym" onclick="toggleFilter(this)">Symétrique</button>
+            <button class="fp-btn" data-filter="asym" data-val="asym" onclick="toggleFilter(this)">Asymétrique</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="eleve-grid" id="eleve-grid"></div>
-    <div class="fiche" id="fiche">
-      <div style="font-size:0.58rem;color:#2a4060">Survolez ou cliquez<br>un élève pour sa fiche</div>
+
+    <!-- PANEL STATS -->
+    <div class="panel" id="panel-stats" style="display:none">
+      <div class="stats-panel" id="stats-panel">
+        <div style="color:var(--mu2);font-size:.58rem">Les statistiques se mettent à jour selon la sélection courante.</div>
+      </div>
     </div>
   </aside>
 
+  <!-- MAIN -->
   <main class="main">
     <div class="top-bar">
-      <div class="tab-group">
-        <button class="tab active" onclick="setView('all')">Les deux</button>
-        <button class="tab" onclick="setView('right')">Droite</button>
-        <button class="tab" onclick="setView('left')">Gauche</button>
-        <button class="tab" onclick="setView('mean')">Moyennes</button>
+      <div class="tab-grp">
+        <button class="tab active" onclick="setView('all')">Les deux oreilles</button>
+        <button class="tab" onclick="setView('right')">Droite seule</button>
+        <button class="tab" onclick="setView('left')">Gauche seule</button>
+        <button class="tab" onclick="setView('mean_ear')">Moyenne oreilles</button>
+        <button class="tab" onclick="setView('class_mean')">Moy. par classe</button>
       </div>
       <div class="vsep"></div>
-      <button class="btn on" id="btn-zones" onclick="toggleZones()">Zones</button>
-      <button class="btn" id="btn-labels" onclick="toggleLabels()">Étiquettes</button>
+      <button class="tbtn on" id="btn-zones" onclick="toggleOpt('zones')">Zones</button>
+      <button class="tbtn" id="btn-labels" onclick="toggleOpt('labels')">Étiquettes</button>
+      <button class="tbtn" id="btn-dots" onclick="toggleOpt('dots')">Points</button>
     </div>
-
     <div class="chart-wrap" id="chart-wrap">
       <canvas id="chart"></canvas>
     </div>
-
     <div class="info-bar">
-      <div class="info-stat">Affichés: <span id="stat0">—</span></div>
-      <div class="info-stat">&gt;20 dB: <span id="stat1">—</span></div>
-      <div class="info-stat">Moy. 1kHz: <span id="stat2">—</span></div>
-      <div class="info-stat">Oreille + affectée: <span id="stat3">—</span></div>
-      <div class="info-stat" style="margin-left:auto">○ Droite &nbsp;× Gauche &nbsp;<span style="letter-spacing:2px;color:#555">—·—</span> Gauche (tirets)</div>
+      <div class="istat">Affichés: <span id="ib-shown">—</span></div>
+      <div class="istat">&gt;20 dB: <span id="ib-above">—</span></div>
+      <div class="istat">Moy. 1kHz D: <span id="ib-1krd">—</span></div>
+      <div class="istat">Moy. 1kHz G: <span id="ib-1klg">—</span></div>
+      <div class="istat">Moy. bioriculaire: <span id="ib-bio">—</span></div>
+      <div class="legend-hint">
+        <span>○ Droite</span><span>× Gauche</span><span style="letter-spacing:3px;opacity:.5">──</span><span>Moy. oreilles</span>
+      </div>
     </div>
   </main>
 </div>
-
-<div class="tooltip" id="tooltip">
-  <div class="tt-name" id="tt-name"></div>
-  <div id="tt-body"></div>
-</div>
+<div class="tt" id="tt"><div class="tt-name" id="tt-name"></div><div id="tt-body"></div></div>
 
 <script>
-const FREQS = [250,500,1000,2000,4000,6000,8000];
-const DB_MIN = -20, DB_MAX = 100;
+// ── DATA ──
+const FREQS=[250,500,1000,2000,4000,6000,8000];
+const DB_MIN=-20,DB_MAX=80;
+const RAW=[{"id": "1", "class": "104/109", "rd": [20.0, 20.0, 20.0, 10.0, 10.0, 5.0, 5.0], "lg": [15.0, 15.0, 20.0, 5.0, 0.0, 5.0, 0.0], "duration": "5h / jour sans écouteurs le plus souvent", "level": "bas", "other": "aucun"}, {"id": "2", "class": "104/109", "rd": [5.0, 12.0, 11.0, 12.0, 2.0, 3.0, 5.0], "lg": [10.0, 17.0, 16.0, 13.0, 4.0, 3.0, 8.0], "duration": "3h30 / jour sans écouteurs", "level": "moyen", "other": "activité sportive de combat"}, {"id": "3", "class": "104/109", "rd": [10.0, 20.0, 5.0, 0.0, 0.0, 5.0, 0.0], "lg": [10.0, 20.0, 15.0, 5.0, 0.0, 10.0, 15.0], "duration": "1h de musique avec écouteurs", "level": "moyen", "other": "RAS"}, {"id": "4", "class": "104/109", "rd": [0.0, 10.0, -5.0, -10.0, -5.0, -5.0, -5.0], "lg": [5.0, 5.0, 0.0, 0.0, -5.0, 5.0, 10.0], "duration": "3-4h /jour avec casque", "level": "moyen", "other": "RAS"}, {"id": "5", "class": "104/109", "rd": [15.0, 10.0, 15.0, 15.0, 15.0, 15.0, 25.0], "lg": [20.0, 10.0, 25.0, 15.0, 15.0, 15.0, 10.0], "duration": "1H / jour avec casque, très rare sans rien", "level": "moyen", "other": "Habite à côté d’une avenue  et en face d’une école maternelle. Acouphènes subjectifs au moins une fois par semaine, aux deux oreilles puis/ou à l’oreille droite."}, {"id": "6", "class": "104/109", "rd": [0.0, 4.0, 4.0, 5.0, 5.0, 4.0, 0.0], "lg": [0.0, 4.0, 5.0, 1.0, 2.0, 2.0, 0.0], "duration": "6h /jour avec écouteurs", "level": "moyen", "other": "piano depuis enfance, contrebasse depuis 2 ans, otites (encore maintenant), cotons tiges au quotidien, maison bruyante (famille)"}, {"id": "7", "class": "104/109", "rd": [10.0, 5.0, 5.0, 0.0, 0.0, 10.0, 5.0], "lg": [10.0, 10.0, 0.0, 5.0, 0.0, 5.0, 5.0], "duration": "4h / jour  avec écouteurs", "level": "moyen", "other": "RAS"}, {"id": "8", "class": "104/109", "rd": [42.0, 38.0, 25.0, 20.0, 22.0, 24.0, 26.0], "lg": [10.0, 11.0, 2.0, 0.0, 2.0, 4.0, 6.0], "duration": "1h /jour avec écouteurs", "level": "moyen", "other": "Otites fréquentes, piercing proche du tympan de l’oreille gauche"}, {"id": "9", "class": "104/109", "rd": [27.0, 47.0, 47.0, 43.0, 46.0, 42.0, 40.0], "lg": [17.0, 39.0, 39.0, 33.0, 21.0, 20.0, 19.0], "duration": "3h par jour avec écouteurs", "level": "moyen", "other": "Baisse de l’audition dans ma famille, acouphènes, otites"}, {"id": "10", "class": "104/109", "rd": [2.0, 6.0, 5.0, 0.0, 11.0, 13.0, 16.0], "lg": [8.0, 11.0, 4.0, 0.0, 0.0, 0.0, 1.0], "duration": "1h max / jour avec écouteurs", "level": "moyen", "other": "Batterie"}, {"id": "11", "class": "104/109", "rd": [2.0, 6.0, 4.0, 6.0, -2.0, -1.0, 0.0], "lg": [2.0, 6.0, 10.0, 11.0, -5.0, -2.0, 0.0], "duration": "5h / jour avec et sans écouteurs", "level": "fort", "other": "travail dans un milieu calme"}, {"id": "12", "class": "104/109", "rd": [12.0, 9.0, 12.0, 13.0, 9.0, 8.0, 6.0], "lg": [13.0, 8.0, 12.0, 18.0, 8.0, 8.0, 6.0], "duration": "4h / jour  avec écouteurs", "level": "moyen", "other": "piano depuis enfance, avion 2 fois par an"}, {"id": "13", "class": "104/109", "rd": [15.0, 10.0, 5.0, 5.0, 10.0, 15.0, 20.0], "lg": [15.0, 5.0, 0.0, 5.0, 15.0, 20.0, 25.0], "duration": "45 min /jour sans écouteurs", "level": "moyen", "other": "consommation cannabis (faible)"}, {"id": "14", "class": "104/109", "rd": [6.0, 8.0, 9.0, 10.0, 10.0, 9.0, 8.0], "lg": [6.0, 8.0, 19.0, 15.0, 12.0, 9.0, 0.0], "duration": "3h30 /jour sans écouteurs", "level": "moyen", "other": "RAS"}, {"id": "15", "class": "104/109", "rd": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "lg": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "duration": "1h /jour avec écouteurs", "level": "moyen", "other": "natation, opération cuir chevelu, violon, randos en altitude 2 fois par an, 1 vol en avion par an, coton-tiges 1x par semaine, milieu de vie bruyant,"}, {"id": "16", "class": "104/109", "rd": [26.0, 36.0, 38.0, 30.0, 23.0, 20.0, 15.0], "lg": [26.0, 36.0, 37.0, 29.0, 23.0, 20.0, 9.0], "duration": "1h /jour sans écouteurs", "level": "moyen", "other": "opération des oreilles, nombreuse otites, grand-père sourd"}, {"id": "17", "class": "104/109", "rd": [-20.0, -15.0, -10.0, -5.0, -10.0, -15.0, -5.0], "lg": [0.0, -10.0, 0.0, -10.0, -15.0, -15.0, -5.0], "duration": "5h /jour avec casque ou écouteurs", "level": "fort", "other": "Avion 2 fois par an, plongée tous les étés"}, {"id": "18", "class": "104/109", "rd": [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 3.0], "lg": [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 4.0], "duration": "5h /jour avec écouteurs", "level": "moyen", "other": "mère sourde, 4 personnes malentendantes dans la famille"}, {"id": "19", "class": "104/109", "rd": [12.0, 20.0, 12.0, 5.0, 3.0, 2.0, 2.0], "lg": [13.0, 24.0, 15.0, 5.0, 5.0, 2.0, -1.0], "duration": "1h30 /jour avec écouteurs", "level": "moyen", "other": "RAS"}, {"id": "20", "class": "104/109", "rd": [-4.0, 1.0, 9.0, 5.0, 8.0, 6.0, 3.0], "lg": [-3.0, 3.0, 8.0, 5.0, 7.0, 6.0, 3.0], "duration": "2h /jour avec écouteurs", "level": "moyen", "other": "fume"}, {"id": "21", "class": "104/109", "rd": [30.0, 23.0, 22.0, 22.0, 18.0, 10.0, 0.0], "lg": [36.0, 30.0, 28.0, 26.0, 25.0, 23.0, 15.0], "duration": "2h / jour avec écouteurs", "level": "moyen", "other": "plongée, avion régulièrement"}, {"id": "22", "class": "104/109", "rd": [0.0, 10.0, 9.0, 10.0, 2.0, 2.0, 3.0], "lg": [1.0, 7.0, 8.0, 10.0, 9.0, 5.0, 3.0], "duration": "3h /jour sans écouteurs", "level": "fort", "other": "sport de combat"}, {"id": "23", "class": "104/109", "rd": [17.0, 16.0, 12.0, 14.0, 11.0, 16.0, 22.0], "lg": [10.0, 7.0, 4.0, 10.0, 10.0, 9.0, 8.0], "duration": "1h /jour avec écouteurs", "level": "fort", "other": "RAS"}, {"id": "24", "class": "104/109", "rd": [-0.5, 0.0, 0.0, 0.0, 0.0, 5.0, 5.0], "lg": [-20.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "duration": "45 min /jour sans écouteurs", "level": "moyen", "other": "pb audition génétique (mère et frère), patique la guitare"}, {"id": "1b", "class": "104/109", "rd": [10.0, 10.0, 5.0, 5.0, 10.0, 10.0, 15.0], "lg": [10.0, 10.0, 5.0, 5.0, 10.0, 10.0, 15.0], "duration": "3h /jour avec écouteurs", "level": "moyen", "other": "fume"}, {"id": "2b", "class": "104/109", "rd": [9.0, 5.0, 5.0, 4.0, 4.0, 7.0, 7.0], "lg": [9.0, 5.0, 5.0, 5.0, 5.0, 8.0, 8.0], "duration": "1H/jour avec écouteurs", "level": "Moyen", "other": "Rien"}, {"id": "3b", "class": "104/109", "rd": [5.0, null, 10.0, 12.0, 15.0, 10.0, 8.0], "lg": [null, 10.0, 8.0, 20.0, 15.0, 12.0, 12.0], "duration": "10h/jour avec et sans écouteurs", "level": "fort", "other": "Avion une fois par an , bonne hygiène, écoute de la musique souvent forte, exposition forte à la musique"}, {"id": "4b", "class": "104/109", "rd": [0.0, 3.0, 8.0, 6.0, 1.0, 3.0, 8.0], "lg": [-3.0, 3.0, 2.0, 5.0, -2.0, 1.0, 4.0], "duration": "1h30/jour avec écouteurs", "level": "Moyen", "other": "Famille sourde (mère, père, grands-parents, tante, oncles, cousins) / avion 3x par an / otites à répétition dans l'enfance/ oreilles bouchées pendant 2jours après un voyage en avion"}, {"id": "5b", "class": "104/109", "rd": [-2.0, 3.0, 9.0, 7.0, 8.0, 12.0, 20.0], "lg": [2.0, 1.0, 6.0, 0.0, 9.0, 17.0, 20.0], "duration": "8h avec écouteurs", "level": "Fort", "other": "utilisation frequénte de coton tige consommation de nicotine (+cafeine), antecedants familiaux de surdité"}, {"id": "6b", "class": "104/109", "rd": [19.0, 17.0, 18.0, 15.0, 14.0, 16.0, 19.0], "lg": [15.0, 8.0, 8.0, 8.0, 6.0, 3.0, 1.0], "duration": "5h/ jour avec casque", "level": "Fort", "other": "écoute avec casque à un volume élevé"}, {"id": "7b", "class": "104/109", "rd": [6.0, 8.0, 10.0, 13.0, 8.0, 3.0, -2.0], "lg": [6.0, 5.0, 10.0, 9.0, 9.0, 9.0, 8.0], "duration": "3h /jour avec écouteurs", "level": "Bas à Moyen", "other": "otittes à répétition pendant 2 ans, tympan droit percé"}, {"id": "8b", "class": "104/109", "rd": [5.0, 5.0, 1.0, 1.0, 1.0, 1.0, 1.0], "lg": [1.0, 5.0, 1.0, 1.0, 5.0, 1.0, 1.0], "duration": "4h /jour avec écouteurs", "level": "Moyen", "other": "Ecoute de musique régulière avec casque"}, {"id": "9b", "class": "104/109", "rd": [0.0, 5.0, 5.0, 10.0, 0.0, 0.0, 0.0], "lg": [0.0, 5.0, 0.0, 10.0, 5.0, 4.0, 0.0], "duration": "5 à 6h /jour avec écouteurs", "level": "Moyen", "other": "2 à 3 vol par an, otites à répétition depuis l'enfance,"}, {"id": "10b", "class": "104/109", "rd": [-10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0], "lg": [-10.0, -10.0, -10.0, -5.0, -10.0, -10.0, -5.0], "duration": "9h /jour avec écouteurs", "level": "Moyen", "other": "j’écoute beaucoup de musique tous les jours avec les airpods,vapotage,voyages en avion fréquents"}, {"id": "11b", "class": "104/109", "rd": [25.0, 5.0, 5.0, 10.0, 15.0, 15.0, 5.0], "lg": [20.0, 20.0, 10.0, 10.0, 15.0, 10.0, 5.0], "duration": "7h /jour avec pauses avec écouteurs", "level": "moyen", "other": "RAS"}, {"id": "12b", "class": "104/109", "rd": [16.0, 22.0, 3.0, 0.0, 1.0, -4.0, -9.0], "lg": [13.0, 19.0, 4.0, 1.0, -4.0, 2.0, 7.0], "duration": "4 à 5h/jour avec écouteurs", "level": "Moyen", "other": "petits frères bruyants,  médicaments"}, {"id": "13b", "class": "104/109", "rd": [10.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0], "lg": [5.0, 5.0, 5.0, 0.0, 0.0, 5.0, 10.0], "duration": "2h environ /jour avec casque", "level": "Bas", "other": "Ecoute au casque"}, {"id": "14b", "class": "104/109", "rd": [20.0, 25.0, -20.0, 25.0, 25.0, 20.0, 10.0], "lg": [-20.0, -20.0, -20.0, -20.0, -20.0, -15.0, 10.0], "duration": "Environ 1h avec un casque audio", "level": "Moyen", "other": "beaucoup d’otites / pratique le chant / hypersensibilité au niveau des oreilles par rapport aux claquements (feux d’artifices-pétards-coups de feu…)"}, {"id": "15b", "class": "104/109", "rd": [0.0, 0.0, -3.0, 10.0, 10.0, 15.0, 20.0], "lg": [3.0, 5.0, 3.0, 3.0, 4.0, 8.0, 11.0], "duration": "5h /jour avec écouteurs", "level": "moyen", "other": "judo"}, {"id": "16b", "class": "104/109", "rd": [0.0, 0.0, 5.0, 10.0, 5.0, 10.0, 15.0], "lg": [-5.0, 5.0, 10.0, 5.0, 5.0, 0.0, 5.0], "duration": "3h /jour avec et sans écouteurs", "level": "Moyen", "other": "moto avec bouchons d’oreille spécifiques sur les longs trajets. Plongée sous-marine. Occasionnellement l’avion. Hygiène des oreilles régulière avec des cotons tiges. Bouchons d’oreilles dans des lieux bruyants. Piano pendant quelques années. Occasionnellement en montagne, à de altitudes intermédiaire."}, {"id": "17b", "class": "104/109", "rd": [0.0, 10.0, 5.0, 0.0, 5.0, 10.0, 10.0], "lg": [5.0, 0.0, 2.0, 2.0, 10.0, 15.0, 15.0], "duration": "1H minimum avec écouteurs", "level": "Moyen", "other": "RAS"}, {"id": "18b", "class": "104/109", "rd": [5.0, 10.0, 8.0, 8.0, 0.0, -5.0, -10.0], "lg": [0.0, 5.0, 8.0, 8.0, -5.0, -8.0, -10.0], "duration": "2h-2h30 /jour avec écouteurs", "level": "Moyen", "other": "Beaucoup d’otites durant mon enfance, je porte souvent mes airpods."}, {"id": "19b", "class": "104/109", "rd": [10.0, 8.0, 3.0, 7.0, 1.0, 5.0, -10.0], "lg": [7.0, 5.0, 4.0, 8.0, 4.0, 5.0, 0.0], "duration": "15H par semaine avec casque", "level": "Moyen", "other": "j’écoute beaucoup de musique avec un casque"}, {"id": "20b", "class": "104/109", "rd": [10.0, 9.0, 1.0, 5.0, 7.0, 5.0, -4.0], "lg": [3.0, 3.0, 0.0, 3.0, 1.0, 5.0, -7.0], "duration": "4h /jour avec écouteurs", "level": "Bas à Moyen", "other": "RAS sauf utilisation d'écouteurs"}, {"id": "21b", "class": "104/109", "rd": [0.0, 8.0, 11.0, 6.0, 3.0, 3.0, -3.0], "lg": [5.0, 10.0, 10.0, 5.0, 3.0, 3.0, -3.0], "duration": "1H/jour avec écouteurs", "level": "Moyen", "other": "environ 12 vols d'avion/ an +   pilotage d'avions 1 fois par mois pendant 2 ans"}, {"id": "22b", "class": "104/109", "rd": [18.0, 17.0, 13.0, 20.0, 18.0, 25.0, 26.0], "lg": [38.0, 31.0, 24.0, 29.0, 26.0, 30.0, 33.0], "duration": "3 h /jour avec écouteurs", "level": "Moyen", "other": "tabac"}, {"id": "23b", "class": "104/109", "rd": [-4.0, 3.0, 10.0, 3.0, 5.0, 7.0, 8.0], "lg": [4.0, 14.0, 1.0, 9.0, 5.0, 5.0, 4.0], "duration": "1H /jour avec écouteurs", "level": "Bas à Moyen", "other": "RAS"}, {"id": "24b", "class": "104/109", "rd": [-5.0, 1.0, 1.0, -3.0, 2.0, 2.0, 3.0], "lg": [-5.0, -1.0, -2.0, 0.0, 7.0, 5.0, 1.0], "duration": "1H /jour avec écouteurs", "level": "Moyen", "other": "beaucoup pris l’avion, écoute souvent de la musique avec des écouteurs"}, {"id": "25b", "class": "104/109", "rd": [-5.0, 0.0, 0.0, 5.0, 5.0, 5.0, 10.0], "lg": [-5.0, 0.0, -5.0, 0.0, 0.0, 0.0, -5.0], "duration": "2h /jour avec écouteurs", "level": "Moyen", "other": "Musique"}, {"id": "26b", "class": "104/109", "rd": [-10.0, -8.0, -8.0, 3.0, -2.0, 3.0, 3.0], "lg": [-9.0, -6.0, -2.0, -3.0, -4.0, -2.0, 0.0], "duration": "1h30 /jour avec écouteurs", "level": "moyenne de 75dB", "other": "Écouteurs , concerts, musique forte de temps en temps, avion"}, {"id": "27b", "class": "104/109", "rd": [20.0, 15.0, 61.0, 27.0, 7.0, 5.0, 3.0], "lg": [23.0, 24.0, 16.0, 12.0, 8.0, 4.0, 2.0], "duration": "3h /jour avec écouteurs et casque", "level": "Moyen", "other": "acouphènes, casque/oreillettes utilisés régulièrement"}, {"id": "28b", "class": "104/109", "rd": [-10.0, -10.0, -1.0, 4.0, 1.0, 5.0, -6.0], "lg": [-8.0, -6.0, -3.0, 1.0, -1.0, 5.0, 7.0], "duration": "5h /jour avec écouteurs", "level": "Moyen", "other": "plongée, voyages en avion fréquents, hygiène avec cotons tiges, utilisation d'airpods, médicaments"}, {"id": "29b", "class": "104/109", "rd": [20.0, 20.0, 15.0, 15.0, 10.0, 10.0, 25.0], "lg": [15.0, 15.0, 10.0, 10.0, 5.0, 10.0, 30.0], "duration": "3h /jour avec ecouteurs", "level": "Fort", "other": "plongé, avions (2/3fois par an) ; bonne hygiène ; concerts, musique forte"}, {"id": "30b", "class": "104/109", "rd": [10.0, 5.0, 25.0, 0.0, 5.0, 10.0, 10.0], "lg": [5.0, 10.0, 0.0, 5.0, 5.0, 20.0, 10.0], "duration": "2H /jour avec casque", "level": "Moyen", "other": "Je bois, je fume, je joue aux jeux vidéos avec un casque et j'ecoute de la musique avec des écouteurs"}, {"id": "31b", "class": "104/109", "rd": [16.0, 22.0, 20.0, 17.0, 16.0, 14.0, 9.0], "lg": [13.0, 20.0, 18.0, 18.0, 16.0, 13.0, 12.0], "duration": "5h/jour avec écouteurs", "level": "Fort", "other": "Médicaments"}, {"id": "32b", "class": "104/109", "rd": [-10.0, -10.0, -10.0, -5.0, -10.0, -10.0, -10.0], "lg": [-10.0, -8.0, 0.0, -5.0, -10.0, -10.0, -10.0], "duration": "30 min max avec écouteurs", "level": "Moyen", "other": "RAS"}, {"id": "33b", "class": "104/109", "rd": [0.0, 5.0, 4.0, 7.0, 12.0, 10.0, 7.0], "lg": [-5.0, -6.0, -10.0, 5.0, 8.0, 10.0, 11.0], "duration": "30 min/jour avec ou sans écouteurs", "level": "fort", "other": "Bcp de musique écoutée, utilisation très fréquente de côton tiges"}, {"id": "1", "class": "111", "rd": [29.0, 25.0, 18.0, 19.0, 14.0, 8.0, 1.0], "lg": [24.0, 21.0, 24.0, 15.0, 12.0, 5.0, 4.0], "duration": "2H", "level": "MOYEN à FORT", "other": "RAS"}, {"id": "2", "class": "111", "rd": [24.0, 22.0, 14.0, -6.0, -5.0, -4.0, -3.0], "lg": [25.0, 20.0, 11.0, 3.0, -1.0, -5.0, -10.0], "duration": "9h avec ou sans casque", "level": "Moyen", "other": "Médicaments, migraines"}, {"id": "3", "class": "111", "rd": [14.0, null, null, null, null, null, null], "lg": [10.0, null, null, null, null, null, null], "duration": "environ 6h", "level": "Moyen", "other": "j’écoute régulièrement de la musique"}, {"id": "4", "class": "111", "rd": [25.0, 30.0, 25.0, 25.0, 15.0, null, 20.0], "lg": [20.0, 30.0, 25.0, 10.0, 10.0, null, 15.0], "duration": "1h30", "level": "Moyen", "other": "RAS"}, {"id": "5", "class": "111", "rd": [5.0, 0.0, 0.0, 5.0, -5.0, 0.0, -5.0], "lg": [0.0, -5.0, -5.0, 0.0, -5.0, 0.0, -5.0], "duration": "2 heures en moyenne", "level": "moyen", "other": "aucune pathologie"}, {"id": "6", "class": "111", "rd": [0.0, 0.0, 10.0, 5.0, 5.0, 10.0, 5.0], "lg": [0.0, 0.0, 10.0, 5.0, 5.0, 10.0, 5.0], "duration": "2h30", "level": "Moyen", "other": "Aucun problème"}, {"id": "7", "class": "111", "rd": [12.0, 10.0, 1.0, 11.0, 11.5, 5.0, -1.0], "lg": [11.0, 9.0, 1.0, 8.5, 9.0, 1.0, -5.0], "duration": "?", "level": "?", "other": "?"}, {"id": "8", "class": "111", "rd": [-9.0, -4.0, -6.0, -3.0, 4.0, null, 2.0], "lg": [1.0, 1.0, 0.0, 2.0, 7.0, null, 5.0], "duration": "5/6h", "level": "moyen", "other": "écoute de musique"}, {"id": "9", "class": "111", "rd": [5.0, 10.0, 5.0, 10.0, 15.0, 15.0, 15.0], "lg": [5.0, 10.0, 10.0, 10.0, 15.0, 15.0, 10.0], "duration": "4h", "level": "moyen", "other": "RAS"}, {"id": "10", "class": "111", "rd": [14.0, 20.0, 20.0, 20.0, 14.0, 13.0, 10.0], "lg": [14.0, 18.0, 24.0, 25.0, 21.0, 17.0, 14.0], "duration": "2h", "level": "Moyen", "other": "Aucun facteur personnels."}, {"id": "11", "class": "111", "rd": [11.0, 16.0, 17.0, 5.0, 9.0, null, 3.0], "lg": [-9.0, 14.0, 15.0, 2.0, 3.0, null, -5.0], "duration": "3h", "level": "moyen", "other": "écoutes longues durée, otites, altitude(avion),plongée"}, {"id": "12", "class": "111", "rd": [15.0, 10.0, 5.0, 5.0, 20.0, 15.0, 20.0], "lg": [20.0, 22.0, 25.0, 24.0, 22.0, 23.0, 18.0], "duration": "1 à 2H", "level": "BAS", "other": "?"}, {"id": "13", "class": "111", "rd": [30.0, 30.0, 30.0, 10.0, 0.0, 0.0, 0.0], "lg": [10.0, 10.0, 10.0, 10.0, 0.0, 0.0, 0.0], "duration": "2H", "level": "MOYEN à FORT", "other": "RAS"}, {"id": "14", "class": "111", "rd": [5.0, 8.0, 10.0, 8.0, 15.0, 10.0, 5.0], "lg": [10.0, 8.0, 5.0, 8.0, 5.0, 7.0, 0.0], "duration": "7H", "level": "Moyen", "other": "RAS"}, {"id": "15", "class": "111", "rd": [20.0, 20.0, 20.0, 22.0, 22.0, 24.0, 24.0], "lg": [22.0, 22.0, 22.0, 25.0, 25.0, 27.0, 27.0], "duration": "3-4 H", "level": "Moyen", "other": "Beaucoup de musique écoutée + vidéo avec casque"}, {"id": "16", "class": "111", "rd": [0.0, 0.0, 0.0, 0.0, 5.0, 10.0, 10.0], "lg": [0.0, 0.0, 0.0, 0.0, 5.0, 5.0, 0.0], "duration": "7h par jour", "level": "Bas", "other": "RAS"}, {"id": "17", "class": "111", "rd": [25.0, 20.0, 25.0, 25.0, 25.0, 25.0, 30.0], "lg": [25.0, 20.0, 25.0, 25.0, 25.0, 25.0, 25.0], "duration": "+1H", "level": "Moyen", "other": "RAS"}, {"id": "18", "class": "111", "rd": [15.0, 5.0, 10.0, 10.0, 10.0, 10.0, 10.0], "lg": [35.0, 25.0, 20.0, 10.0, 10.0, 5.0, 5.0], "duration": "1 heure à 2heures en semaines et plus de 2heures le weekend", "level": "Fort (la plupart du temps au maximum)", "other": "il y a une route en bas de chez moi (voituresfont du bruits) et j'écoute beaucoup de musique"}, {"id": "19", "class": "111", "rd": [-1.0, 8.0, 11.0, 14.0, 5.0, null, 8.0], "lg": [-4.0, 1.0, 5.0, -3.0, -6.0, null, -10.0], "duration": "1h en moyenne avec casque ou écouteurs", "level": "faible et moyen", "other": "avion une fois par an, utilisation de coton tige, je vais à la montagne en altitude plusieurs fois par an, médicaments, déranger par les sons trop fort ( ex : appareil ménager…)"}, {"id": "20", "class": "111", "rd": [null, 12.0, 18.0, null, 26.0, 27.0, 20.0], "lg": [null, 18.0, null, 39.0, 36.0, 38.0, 41.0], "duration": "15 min avec écouteurs en moyenne", "level": "Moyen", "other": "Aucun"}, {"id": "21", "class": "111", "rd": [0.0, 5.0, 0.0, 5.0, 5.0, 5.0, 0.0], "lg": [0.0, 5.0, 0.0, 0.0, 0.0, 0.0, 0.0], "duration": "1H", "level": "Moyen", "other": "RAS"}, {"id": "22", "class": "111", "rd": [20.0, 15.0, 20.0, 20.0, 10.0, 15.0, 25.0], "lg": [40.0, 15.0, 25.0, 20.0, 20.0, 15.0, 25.0], "duration": "82m", "level": "Moyen / fort", "other": "Grande famille, beaucoup d’ecoute de musique"}, {"id": "23", "class": "111", "rd": [24.0, 35.0, 35.0, 31.0, 20.0, null, 5.0], "lg": [27.0, 35.0, 28.0, 33.0, 23.0, null, -1.0], "duration": "7-8h", "level": "Fort", "other": "Aucun"}, {"id": "24", "class": "111", "rd": [-1.0, 2.0, -3.0, 5.0, 2.0, -5.0, -8.0], "lg": [5.0, 7.0, 4.0, 13.0, 0.0, -6.0, -8.0], "duration": "1H environ", "level": "MOYEN à FORT", "other": "RAS"}, {"id": "25", "class": "111", "rd": [5.0, 10.0, 10.0, 10.0, 15.0, 15.0, 10.0], "lg": [30.0, 25.0, 15.0, 15.0, 20.0, 20.0, 20.0], "duration": "2h", "level": "moyen", "other": "Chocs 0 la tete"}, {"id": "26", "class": "111", "rd": [20.0, 15.0, 5.0, 15.0, 10.0, null, 5.0], "lg": [10.0, 10.0, 0.0, 15.0, 15.0, null, 0.0], "duration": "2h", "level": "moyen", "other": "RAS"}, {"id": "27", "class": "111", "rd": [5.0, 7.0, 5.0, 7.0, 8.0, null, 10.0], "lg": [14.0, 16.0, 14.0, 4.0, 6.0, null, 5.0], "duration": "4h", "level": "moyen", "other": "Aucune"}, {"id": "28", "class": "111", "rd": [10.0, 15.0, 35.0, 35.0, 40.0, 35.0, 35.0], "lg": [10.0, 25.0, 30.0, 40.0, 35.0, 35.0, 35.0], "duration": "2h à 3h", "level": "entre moyen et fort", "other": "nombreuses otites dans l’enfance et plusieurs personnes qui ont une mauvaises audition dans la famille"}, {"id": "29", "class": "111", "rd": [-6.0, -6.0, 0.0, 3.0, 0.0, 0.0, 1.0], "lg": [7.0, 7.0, 5.0, 1.0, 2.0, -1.0, -3.0], "duration": "5h", "level": "72dB", "other": "Plongée avec bouteille, Avion, Utilisation des cotons tiges et Son trop fort ou trop longue durée"}, {"id": "30", "class": "111", "rd": [18.0, 27.0, 20.0, 17.0, 17.0, 5.0, 0.0], "lg": [16.0, 17.0, 17.0, 7.0, 3.0, 5.0, 7.0], "duration": "4,5h", "level": "Moyen", "other": "coton tige, enceintes, milieu de vie fort, musique mais sans écouteurs."}, {"id": "31", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "32", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "33", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "34", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "35", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "36", "class": "111", "rd": [null, null, null, null, null, null, null], "lg": [null, null, null, null, null, null, null], "duration": "—", "level": "—", "other": "—"}, {"id": "1", "class": "108", "rd": [40, 40, 40, 15, 15, 25, 15], "lg": [25, 15, 15, 15, 15, 20, 10], "duration": "30–60 min/j", "level": "Très élevé", "other": "Oreille droite bouchée, krav maga"}, {"id": "2", "class": "108", "rd": [-5, -4, -6, -8, -3, -5, -7], "lg": [-6, -3, -4, -5, -3, -2, -8], "duration": "0–1h/j", "level": "Moyen", "other": "Double otite enfant"}, {"id": "3", "class": "108", "rd": [55, 30, 25, 50, 25, 45, 30], "lg": [35, 15, 15, 40, 35, 30, 25], "duration": "30 min/j", "level": "Moyen", "other": "Aucun"}, {"id": "4", "class": "108", "rd": [0, 5, 10, 10, 10, 15, 5], "lg": [0, 5, 10, 10, 10, 15, 5], "duration": "<15 min/j", "level": "Bas-Moyen", "other": "Aucun"}, {"id": "5", "class": "108", "rd": [7, 7, 8, 15, 15, 14, 13], "lg": [5, 12, 12, 14, 16, 15, 15], "duration": "2–3h/j", "level": "Moyen", "other": "Otites à répétition"}, {"id": "6", "class": "108", "rd": [15, 0, 5, 0, 0, 5, 20], "lg": [15, 15, 35, 15, 5, 10, 30], "duration": "3h/j", "level": "Fort", "other": "Aucun"}, {"id": "7", "class": "108", "rd": [25, 20, 25, 20, 10, 25, 35], "lg": [20, 15, 20, 15, 10, 10, 20], "duration": "1h/j", "level": "Moyen", "other": "Aucun"}, {"id": "8", "class": "108", "rd": [22, 21, 16, 12, 23, 25, 27], "lg": [32, 28, 15, 16, 29, 31, 33], "duration": "2h/j", "level": "Moyen à fort", "other": "1 ou 2 otites"}, {"id": "9", "class": "108", "rd": [14, 15, 16, 3, 2, 0, -4], "lg": [8, 18, 15, 6, 7, 5, -2], "duration": "5–6h/j", "level": "Bas", "other": "Aucun"}, {"id": "10", "class": "108", "rd": [-3, 9, 12, 14, 24, 25, 25], "lg": [2, 17, 18, 25, 36, 30, 26], "duration": "2h30/j", "level": "Moyen", "other": "Sport aquatique"}, {"id": "11", "class": "108", "rd": [20, 20, 15, 15, 15, 30, 35], "lg": [15, 15, 10, 10, 15, 20, 35], "duration": "1h30/j", "level": "Moyen à fort", "other": "Aucun"}, {"id": "12", "class": "108", "rd": [-2, 2, 7, 0, -1, -1, -1], "lg": [8, 11, 8, -4, -7, -1, 3], "duration": "10 min/j", "level": "Moyen", "other": "Otites, natation, waterpolo, rugby"}, {"id": "13", "class": "108", "rd": [-6, -2, -4, -7, -5, -6, -9], "lg": [-4, -5, -5, -4, -1, -3, -8], "duration": "0–10 min/j", "level": "Moyen", "other": "Grand-mère: implant cochléaire"}, {"id": "15", "class": "108", "rd": [16, 13, 10, 6, 6, 0, -4], "lg": [8, 9, 9, 4, 5, 12, 18], "duration": "1h30/j", "level": "Moyen", "other": "Aucun"}, {"id": "16", "class": "108", "rd": [10, 10, 1, 10, 10, 30, 35], "lg": [10, 10, 1, 10, 15, 30, 15], "duration": "3h30/j", "level": "Moyen", "other": "Aucun"}, {"id": "17", "class": "108", "rd": [25, 15, 15, 15, 20, 25, 20], "lg": [40, 15, 10, 15, 20, 25, 15], "duration": "2h/j", "level": "Moyen", "other": "Otites à répétition"}, {"id": "19", "class": "108", "rd": [12, 20, 20, 18, 10, 7, 4], "lg": [6, 14, 15, 13, 8, 6, 4], "duration": "45 min/j", "level": "Moyen", "other": "Aucun"}, {"id": "21", "class": "108", "rd": [12, 20, 20, 18, 10, 7, 4], "lg": [6, 14, 15, 13, 8, 6, 4], "duration": "45 min/j", "level": "Moyen", "other": "Aucun"}, {"id": "22", "class": "108", "rd": [20, 32, 33, 14, 18, 14, 12], "lg": [19, 19, 23, 16, 13, 13, 12], "duration": "2–3h/j", "level": "Moyen", "other": "Aucun"}, {"id": "23", "class": "108", "rd": [5, 5, 0, 0, 5, 10, 15], "lg": [5, 5, 0, 0, 5, 10, 20], "duration": "1h30/j", "level": "Moyen", "other": "Aucun"}, {"id": "25", "class": "108", "rd": [34, 32, 28, 18, 22, 21, 21], "lg": [35, 34, 33, 14, 17, 19, 22], "duration": "Jamais", "level": "Moyen", "other": "Judo"}, {"id": "26", "class": "108", "rd": [10, 5, 5, 5, 10, 10, 15], "lg": [10, 5, 5, 5, 10, 10, 15], "duration": "5h/j", "level": "Moyen", "other": "Aucun"}, {"id": "27", "class": "108", "rd": [14, 6, -1, 2, -1, 2, 6], "lg": [15, 10, -3, 17, 14, 10, 4], "duration": "Très peu", "level": "Moyen", "other": "Otites (3×), rugby"}, {"id": "28", "class": "108", "rd": [11, 12, 15, 20, 14, 7, 1], "lg": [7, 7, 14, 18, 15, 10, 6], "duration": "≤1h/j", "level": "Fort", "other": "Légère douleur oreilles"}, {"id": "29", "class": "108", "rd": [-3, 1, 2, -6, 4, 1, -6], "lg": [-4, 0, -2, -3, 3, 3, 1], "duration": "3h/j", "level": "Moyen", "other": "Otite récente oreille droite"}, {"id": "30", "class": "108", "rd": [15, 5, 5, 10, 10, 15, 10], "lg": [10, 5, 5, 5, 10, 15, 15], "duration": "1–2h/j", "level": "Fort", "other": "Musique violente (techno, hyperpop)"}, {"id": "31", "class": "108", "rd": [-10, -1, 5, 9, -1, null, -3], "lg": [-10, 1, 7, 8, 0, null, -6], "duration": "3h/j", "level": "Bas à moyen", "other": "Aucun"}, {"id": "32", "class": "108", "rd": [6, 7, 5, 9, 3, 9, 9], "lg": [-2, 3, 14, 10, 5, 6, 12], "duration": "2h/j", "level": "Moyen à fort", "other": "Aucun"}];
 
-const RAW = [
-  {id:1,  rd:[40,40,40,15,15,25,15], lg:[25,15,15,15,15,20,10], factors:"Oreille droite bouchée, krav maga", duration:"30–60 min/j", level:"Très élevé"},
-  {id:2,  rd:[-5,-4,-6,-8,-3,-5,-7], lg:[-6,-3,-4,-5,-3,-2,-8], factors:"Double otite enfant", duration:"0–1h/j", level:"Moyen"},
-  {id:3,  rd:[55,30,25,50,25,45,30], lg:[35,15,15,40,35,30,25], factors:"Aucun", duration:"30 min/j", level:"Moyen"},
-  {id:4,  rd:[0,5,10,10,10,15,5],    lg:[0,5,10,10,10,15,5],    factors:"Aucun", duration:"<15 min/j", level:"Bas-Moyen"},
-  {id:5,  rd:[7,7,8,15,15,14,13],    lg:[5,12,12,14,16,15,15],  factors:"Otites à répétition", duration:"2–3h/j", level:"Moyen"},
-  {id:6,  rd:[15,0,5,0,0,5,20],      lg:[15,15,35,15,5,10,30],  factors:"Aucun", duration:"3h/j", level:"Fort"},
-  {id:7,  rd:[25,20,25,20,10,25,35], lg:[20,15,20,15,10,10,20], factors:"Aucun", duration:"1h/j", level:"Moyen"},
-  {id:8,  rd:[22,21,16,12,23,25,27], lg:[32,28,15,16,29,31,33], factors:"1 ou 2 otites", duration:"2h/j", level:"Moyen à fort"},
-  {id:9,  rd:[14,15,16,3,2,0,-4],    lg:[8,18,15,6,7,5,-2],     factors:"Aucun", duration:"5–6h/j", level:"Bas"},
-  {id:10, rd:[-3,9,12,14,24,25,25],  lg:[2,17,18,25,36,30,26],  factors:"Sport aquatique", duration:"2h30/j", level:"Moyen"},
-  {id:11, rd:[20,20,15,15,15,30,35], lg:[15,15,10,10,15,20,35], factors:"Aucun", duration:"1h30/j", level:"Moyen à fort"},
-  {id:12, rd:[-2,2,7,0,-1,-1,-1],    lg:[8,11,8,-4,-7,-1,3],    factors:"Otites, natation, waterpolo, rugby", duration:"10 min/j", level:"Moyen"},
-  {id:13, rd:[-6,-2,-4,-7,-5,-6,-9], lg:[-4,-5,-5,-4,-1,-3,-8], factors:"Grand-mère: implant cochléaire", duration:"0–10 min/j", level:"Moyen"},
-  {id:14, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
-  {id:15, rd:[16,13,10,6,6,0,-4],    lg:[8,9,9,4,5,12,18],      factors:"Aucun", duration:"1h30/j", level:"Moyen"},
-  {id:16, rd:[10,10,1,10,10,30,35],  lg:[10,10,1,10,15,30,15],  factors:"Aucun", duration:"3h30/j", level:"Moyen"},
-  {id:17, rd:[25,15,15,15,20,25,20], lg:[40,15,10,15,20,25,15], factors:"Otites à répétition", duration:"2h/j", level:"Moyen"},
-  {id:18, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
-  {id:19, rd:[12,20,20,18,10,7,4],   lg:[6,14,15,13,8,6,4],     factors:"Aucun", duration:"45 min/j", level:"Moyen"},
-  {id:20, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
-  {id:21, rd:[12,20,20,18,10,7,4],   lg:[6,14,15,13,8,6,4],     factors:"Aucun", duration:"45 min/j", level:"Moyen"},
-  {id:22, rd:[20,32,33,14,18,14,12], lg:[19,19,23,16,13,13,12], factors:"Aucun", duration:"2–3h/j", level:"Moyen"},
-  {id:23, rd:[5,5,0,0,5,10,15],      lg:[5,5,0,0,5,10,20],      factors:"Aucun", duration:"1h30/j", level:"Moyen"},
-  {id:24, rd:[null,null,null,null,null,null,null], lg:[null,null,null,null,null,null,null], factors:"—", duration:"—", level:"—"},
-  {id:25, rd:[34,32,28,18,22,21,21], lg:[35,34,33,14,17,19,22], factors:"Judo", duration:"Jamais", level:"Moyen"},
-  {id:26, rd:[10,5,5,5,10,10,15],    lg:[10,5,5,5,10,10,15],    factors:"Aucun", duration:"5h/j", level:"Moyen"},
-  {id:27, rd:[14,6,-1,2,-1,2,6],     lg:[15,10,-3,17,14,10,4],  factors:"Otites (3×), rugby", duration:"Très peu", level:"Moyen"},
-  {id:28, rd:[11,12,15,20,14,7,1],   lg:[7,7,14,18,15,10,6],    factors:"Légère douleur oreilles", duration:"≤1h/j", level:"Fort"},
-  {id:29, rd:[-3,1,2,-6,4,1,-6],     lg:[-4,0,-2,-3,3,3,1],     factors:"Otite récente oreille droite", duration:"3h/j", level:"Moyen ~70 dB"},
-  {id:30, rd:[15,5,5,10,10,15,10],   lg:[10,5,5,5,10,15,15],    factors:"Musique violente (techno, hyperpop)", duration:"1–2h/j", level:"Fort"},
-  {id:31, rd:[-10,-1,5,9,-1,null,-3],lg:[-10,1,7,8,0,null,-6],  factors:"Aucun", duration:"3h/j", level:"Bas à moyen"},
-  {id:32, rd:[6,7,5,9,3,9,9],        lg:[-2,3,14,10,5,6,12],    factors:"Aucun", duration:"2h/j", level:"Moyen à fort"},
-];
+// normalize level strings
+RAW.forEach(e=>{
+  e.levelN = normLevel(e.level||'');
+  e.durH   = parseDur(e.duration||'');
+  e.uid    = e.class+'_'+e.id;
+});
 
-const hasData = e => !e.rd.every(v => v === null);
-const color = id => `hsl(${(id * 137.508) % 360},68%,56%)`;
+function normLevel(s){
+  s=s.toLowerCase();
+  if(/fort|élevé|maximum|75|72/.test(s)) return 'fort';
+  if(/bas.*(moy|med)|moy.*(bas|low)/.test(s)) return 'moyen';
+  if(/bas|faible|low/.test(s)) return 'bas';
+  if(/moy|med|moyen/.test(s)) return 'moyen';
+  return 'inconnu';
+}
+function parseDur(s){
+  s=s.toLowerCase();
+  const m=s.match(/(\d+[,.]?\d*)\s*h/);
+  if(m) return parseFloat(m[1].replace(',','.'));
+  const m2=s.match(/(\d+)\s*min/);
+  if(m2) return parseFloat(m2[1])/60;
+  if(/jamais|quasiment/.test(s)) return 0;
+  return null;
+}
+function avg(arr){ const v=arr.filter(x=>x!==null&&x!==undefined); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; }
+function studentMean(e){
+  const all=[...e.rd,...e.lg].filter(x=>x!==null&&x!==undefined);
+  return all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
+}
+function hasData(e){ return !e.rd.every(v=>v===null); }
 
-let selected = new Set(RAW.filter(hasData).map(e => e.id));
+// ── STATE ──
+const withData = RAW.filter(hasData);
+let selected = new Set(withData.map(e=>e.uid));
 let soloId = null;
-let currentView = 'all';
-let showZones = true;
-let showLabels = false;
-let hoveredId = null;
+let view = 'all';
+let opts = {zones:true,labels:false,dots:true};
+let activeFilters = {level:'all',act:'all',dur:'all',thr:'all',asym:'all'};
+let sortMode = 'default';
+let searchQ = '';
+let hoverId = null;
+let classVis = {'104/109':true,'111':true,'108':true};
 
-/* ── Sidebar ── */
-function buildGrid() {
-  const grid = document.getElementById('eleve-grid');
-  for (const e of RAW) {
-    const btn = document.createElement('button');
-    btn.className = 'eleve-btn' + (hasData(e) ? '' : ' no-data');
-    btn.dataset.id = e.id;
-    btn.textContent = e.id;
-    if (hasData(e)) {
-      const dot = document.createElement('div');
-      dot.className = 'dot';
-      dot.style.background = color(e.id);
-      btn.appendChild(dot);
-      btn.addEventListener('click', ev => {
-        if (ev.shiftKey) {
-          soloId = soloId === e.id ? null : e.id;
-        } else {
-          soloId = null;
-          selected.has(e.id) ? selected.delete(e.id) : selected.add(e.id);
-        }
-        refreshGrid();
-        showFiche(e);
-        drawChart();
-      });
-      btn.addEventListener('mouseenter', () => showFiche(e));
-    }
+// Class colors
+const classColor={'104/109':'#00d4ff','111':'#ffd166','108':'#06d6a0'};
+function color(e){
+  const base = classColor[e.class]||'#aaa';
+  // vary hue slightly per student within class
+  const idx = withData.filter(x=>x.class===e.class).indexOf(e);
+  const n   = withData.filter(x=>x.class===e.class).length;
+  const hue = (parseInt(base.slice(1),16)>>0) % 360;
+  const shift = (idx/Math.max(n,1)*120)-60;
+  return `hsl(${(hue+shift+360)%360},70%,58%)`;
+}
+
+// ── BUILD GRID ──
+function buildGrid(){
+  const grid=document.getElementById('eleve-grid');
+  grid.innerHTML='';
+  withData.forEach(e=>{
+    const btn=document.createElement('button');
+    btn.className='eb';
+    btn.dataset.uid=e.uid;
+    btn.title=`É${e.id} (${e.class})`;
+    const short = e.id.length>3?e.id.slice(0,3)+'…':e.id;
+    btn.innerHTML=`${short}<br><span style="font-size:.45rem;opacity:.6">${e.class}</span>`;
+    const dot=document.createElement('div');
+    dot.className='dot'; dot.style.background=classColor[e.class]||'#888';
+    btn.appendChild(dot);
+    btn.addEventListener('click',ev=>{
+      if(ev.shiftKey){soloId=soloId===e.uid?null:e.uid;}
+      else{soloId=null; selected.has(e.uid)?selected.delete(e.uid):selected.add(e.uid);}
+      refreshGrid(); showFiche(e); drawChart(); updateInfoBar();
+    });
+    btn.addEventListener('mouseenter',()=>showFiche(e));
     grid.appendChild(btn);
-  }
+  });
   refreshGrid();
 }
 
-function refreshGrid() {
-  document.querySelectorAll('.eleve-btn').forEach(btn => {
-    const id = +btn.dataset.id;
-    const e = RAW.find(x => x.id === id);
-    if (!hasData(e)) return;
-    const on = soloId ? soloId === id : selected.has(id);
-    btn.classList.toggle('active', on);
-    btn.classList.toggle('solo', soloId === id);
-    btn.style.background = on ? color(id) : '';
+function refreshGrid(){
+  const q=searchQ.toLowerCase();
+  document.querySelectorAll('.eb').forEach(btn=>{
+    const uid=btn.dataset.uid;
+    const e=withData.find(x=>x.uid===uid);
+    if(!e) return;
+    const show=matchesFilters(e)&&classVis[e.class]&&
+      (!q||(e.id+' '+e.class+' '+e.other+' '+e.duration+' '+e.level).toLowerCase().includes(q));
+    btn.classList.toggle('hidden',!show);
+    const on=soloId?soloId===uid:selected.has(uid);
+    btn.classList.toggle('active',on);
+    btn.classList.toggle('solo',soloId===uid);
+    btn.style.background=on?color(e):'';
+    btn.style.color=on?'#000':'';
   });
-  updateStats();
+  updateInfoBar(); updateStats();
 }
 
-function showFiche(e) {
-  const fiche = document.getElementById('fiche');
-  if (!hasData(e)) { fiche.innerHTML = '<div style="color:#1e3050">Pas de données</div>'; return; }
-  const avg = arr => { const v = arr.filter(x=>x!==null); return v.length ? (v.reduce((a,b)=>a+b,0)/v.length).toFixed(1) : '—'; };
-  fiche.innerHTML = `
-    <div class="fiche-name">Élève ${e.id}</div>
-    <div class="fiche-row"><span>Moy. droite</span><span class="fiche-val">${avg(e.rd)} dB</span></div>
-    <div class="fiche-row"><span>Moy. gauche</span><span class="fiche-val">${avg(e.lg)} dB</span></div>
-    <div class="fiche-row"><span>Écoute/j</span><span class="fiche-val">${e.duration}</span></div>
-    <div class="fiche-row"><span>Niveau</span><span class="fiche-val">${e.level}</span></div>
-    <div style="margin-top:0.35rem">${e.factors}</div>
+// ── FILTERS ──
+function matchesFilters(e){
+  const f=activeFilters;
+  if(f.level!=='all' && e.levelN!==f.level) return false;
+  if(f.act!=='all'){
+    const txt=(e.other+' '+e.duration).toLowerCase();
+    if(!txt.includes(f.act)) return false;
+  }
+  if(f.dur!=='all'&&e.durH!==null){
+    if(f.dur==='lt1'&&e.durH>=1) return false;
+    if(f.dur==='1to3'&&(e.durH<1||e.durH>=3)) return false;
+    if(f.dur==='3to6'&&(e.durH<3||e.durH>=6)) return false;
+    if(f.dur==='gt6'&&e.durH<6) return false;
+  }
+  if(f.thr!=='all'){
+    const m=studentMean(e);
+    if(m===null) return false;
+    if(f.thr==='normal'&&m>20) return false;
+    if(f.thr==='leger'&&(m<=20||m>40)) return false;
+    if(f.thr==='mod'&&m<=40) return false;
+  }
+  if(f.asym!=='all'){
+    const rdM=avg(e.rd), lgM=avg(e.lg);
+    if(rdM===null||lgM===null) return false;
+    const diff=Math.abs(rdM-lgM);
+    if(f.asym==='sym'&&diff>10) return false;
+    if(f.asym==='asym'&&diff<=10) return false;
+  }
+  return true;
+}
+
+function toggleFilter(btn){
+  const type=btn.dataset.filter, val=btn.dataset.val;
+  activeFilters[type]=val;
+  document.querySelectorAll(`.fp-btn[data-filter="${type}"]`).forEach(b=>b.classList.toggle('on',b===btn));
+  // Select all visible after filter
+  applyFilterToSelection();
+  refreshGrid(); drawChart();
+}
+function applyFilterToSelection(){
+  const q=searchQ.toLowerCase();
+  withData.forEach(e=>{
+    const show=matchesFilters(e)&&classVis[e.class]&&
+      (!q||(e.id+' '+e.class+' '+e.other).toLowerCase().includes(q));
+    if(show) selected.add(e.uid); else selected.delete(e.uid);
+  });
+}
+function toggleClass(btn){
+  const cls=btn.dataset.class;
+  btn.classList.toggle('on');
+  classVis[cls]=btn.classList.contains('on');
+  applyFilterToSelection(); refreshGrid(); drawChart();
+}
+
+function applySearch(){
+  searchQ=document.getElementById('search').value;
+  applyFilterToSelection(); refreshGrid(); drawChart();
+}
+
+// ── SORT ──
+function applySort(){
+  sortMode=document.getElementById('sort-select').value;
+  // re-order grid children
+  const grid=document.getElementById('eleve-grid');
+  const btns=[...grid.children];
+  btns.sort((a,b)=>{
+    const ea=withData.find(x=>x.uid===a.dataset.uid);
+    const eb2=withData.find(x=>x.uid===b.dataset.uid);
+    if(!ea||!eb2) return 0;
+    if(sortMode==='class') return ea.class.localeCompare(eb2.class)||ea.id.localeCompare(eb2.id);
+    if(sortMode==='mean_asc'){ const d=(studentMean(ea)||99)-(studentMean(eb2)||99); return d; }
+    if(sortMode==='mean_desc'){ const d=(studentMean(eb2)||99)-(studentMean(ea)||99); return d; }
+    if(sortMode==='dur_asc'){ return (ea.durH||0)-(eb2.durH||0); }
+    if(sortMode==='dur_desc'){ return (eb2.durH||0)-(ea.durH||0); }
+    if(sortMode==='level'){ const order={bas:0,moyen:1,fort:2,inconnu:3}; return (order[ea.levelN]||0)-(order[eb2.levelN]||0); }
+    return 0;
+  });
+  btns.forEach(b=>grid.appendChild(b));
+}
+
+function selectAll(){ soloId=null; withData.filter(e=>matchesFilters(e)&&classVis[e.class]).forEach(e=>selected.add(e.uid)); refreshGrid(); drawChart(); }
+function clearAll(){ soloId=null; selected.clear(); refreshGrid(); drawChart(); }
+function invertSel(){ soloId=null; withData.forEach(e=>{ selected.has(e.uid)?selected.delete(e.uid):selected.add(e.uid); }); refreshGrid(); drawChart(); }
+
+// ── FICHE ──
+function showFiche(e){
+  const fiche=document.getElementById('fiche');
+  const m=studentMean(e);
+  const rdM=avg(e.rd), lgM=avg(e.lg);
+  const bMean=(rdM!==null&&lgM!==null)?((rdM+lgM)/2).toFixed(1):'—';
+  const asym=(rdM!==null&&lgM!==null)?Math.abs(rdM-lgM).toFixed(1):'—';
+  fiche.innerHTML=`
+    <div class="fiche-name" style="color:${classColor[e.class]||'var(--acc)'}">É${e.id} · <span style="font-size:.6rem;color:var(--mu)">${e.class}</span></div>
+    <div class="fiche-row"><span>Moy. droite</span><span class="fiche-val">${rdM!==null?rdM.toFixed(1)+' dB':'—'}</span></div>
+    <div class="fiche-row"><span>Moy. gauche</span><span class="fiche-val">${lgM!==null?lgM.toFixed(1)+' dB':'—'}</span></div>
+    <div class="fiche-row"><span>Moy. biaur.</span><span class="fiche-val">${bMean} dB</span></div>
+    <div class="fiche-row"><span>Asymétrie</span><span class="fiche-val">${asym} dB</span></div>
+    <div class="fiche-row"><span>Niveau écoute</span><span class="fiche-val">${e.level||'—'}</span></div>
+    <div class="fiche-row"><span>Durée/j</span><span class="fiche-val">${e.duration||'—'}</span></div>
+    <div class="fiche-other">${e.other||'—'}</div>
     <div class="fiche-hint">Shift+clic = vue isolée</div>
   `;
 }
 
-function selectAll() {
-  soloId = null;
-  selected = new Set(RAW.filter(hasData).map(e => e.id));
-  refreshGrid(); drawChart();
+// ── STATS PANEL ──
+function updateStats(){
+  const panel=document.getElementById('stats-panel');
+  const active=getActiveStudents();
+  if(!active.length){ panel.innerHTML='<div style="color:var(--mu2);font-size:.58rem">Aucun élève sélectionné</div>'; return; }
+  const means=active.map(e=>studentMean(e)).filter(v=>v!==null);
+  const rdMs=active.map(e=>avg(e.rd)).filter(v=>v!==null);
+  const lgMs=active.map(e=>avg(e.lg)).filter(v=>v!==null);
+  const above20=active.filter(e=>[...e.rd,...e.lg].some(v=>v!==null&&v>20)).length;
+  const byClass={'104/109':0,'111':0,'108':0};
+  active.forEach(e=>{ byClass[e.class]=(byClass[e.class]||0)+1; });
+  const byLevel={bas:0,moyen:0,fort:0,inconnu:0};
+  active.forEach(e=>byLevel[e.levelN]++);
+  const durVals=active.map(e=>e.durH).filter(v=>v!==null);
+  const avgDur=durVals.length?(durVals.reduce((a,b)=>a+b,0)/durVals.length).toFixed(1):'—';
+  const freq1k=FREQS.indexOf(1000);
+  const vals1kRd=active.map(e=>e.rd[freq1k]).filter(v=>v!==null);
+  const vals1kLg=active.map(e=>e.lg[freq1k]).filter(v=>v!==null);
+  const asyms=active.map(e=>{const r=avg(e.rd),l=avg(e.lg);return(r!==null&&l!==null)?Math.abs(r-l):null;}).filter(v=>v!==null);
+  const avgAsym=asyms.length?(asyms.reduce((a,b)=>a+b,0)/asyms.length).toFixed(1):'—';
+  const N=active.length;
+  function bar(n,tot){ const pct=Math.round(n/tot*100); return `<div class="sp-bar-wrap"><div class="sp-bar" style="width:${pct}px;max-width:80px"></div><span style="color:var(--text)">${n} (${pct}%)</span></div>`; }
+  panel.innerHTML=`
+    <div><div class="sp-title">Sélection: ${N} élève${N>1?'s':''}</div>
+      ${Object.entries(byClass).filter(([,v])=>v>0).map(([k,v])=>`<div class="sp-row"><span style="color:${classColor[k]}">${k}</span>${bar(v,N)}</div>`).join('')}
+    </div>
+    <div><div class="sp-title">Seuils moyens (toutes freq.)</div>
+      <div class="sp-row"><span>Moy. globale</span><span class="sp-val">${means.length?(means.reduce((a,b)=>a+b,0)/means.length).toFixed(1)+' dB':'—'}</span></div>
+      <div class="sp-row"><span>Moy. oreille D</span><span class="sp-val">${rdMs.length?(rdMs.reduce((a,b)=>a+b,0)/rdMs.length).toFixed(1)+' dB':'—'}</span></div>
+      <div class="sp-row"><span>Moy. oreille G</span><span class="sp-val">${lgMs.length?(lgMs.reduce((a,b)=>a+b,0)/lgMs.length).toFixed(1)+' dB':'—'}</span></div>
+      <div class="sp-row"><span>Moy. 1kHz D</span><span class="sp-val">${vals1kRd.length?(vals1kRd.reduce((a,b)=>a+b,0)/vals1kRd.length).toFixed(1)+' dB':'—'}</span></div>
+      <div class="sp-row"><span>Moy. 1kHz G</span><span class="sp-val">${vals1kLg.length?(vals1kLg.reduce((a,b)=>a+b,0)/vals1kLg.length).toFixed(1)+' dB':'—'}</span></div>
+      <div class="sp-row"><span>Asymétrie moy.</span><span class="sp-val">${avgAsym} dB</span></div>
+    </div>
+    <div><div class="sp-title">Niveau sonore d'écoute</div>
+      ${['bas','moyen','fort','inconnu'].map(l=>`<div class="sp-row"><span>${l.charAt(0).toUpperCase()+l.slice(1)}</span>${bar(byLevel[l],N)}</div>`).join('')}
+    </div>
+    <div><div class="sp-title">Durée d'écoute/j</div>
+      <div class="sp-row"><span>Moy. estimée</span><span class="sp-val">${avgDur}h</span></div>
+      <div class="sp-row"><span>&lt;1h</span>${bar(active.filter(e=>e.durH!==null&&e.durH<1).length,N)}</div>
+      <div class="sp-row"><span>1–3h</span>${bar(active.filter(e=>e.durH!==null&&e.durH>=1&&e.durH<3).length,N)}</div>
+      <div class="sp-row"><span>3–6h</span>${bar(active.filter(e=>e.durH!==null&&e.durH>=3&&e.durH<6).length,N)}</div>
+      <div class="sp-row"><span>&gt;6h</span>${bar(active.filter(e=>e.durH!==null&&e.durH>=6).length,N)}</div>
+    </div>
+    <div><div class="sp-title">Atteinte auditive</div>
+      <div class="sp-row"><span>Normal (≤20dB)</span>${bar(active.filter(e=>{const m=studentMean(e);return m!==null&&m<=20;}).length,N)}</div>
+      <div class="sp-row"><span>Léger (20–40dB)</span>${bar(active.filter(e=>{const m=studentMean(e);return m!==null&&m>20&&m<=40;}).length,N)}</div>
+      <div class="sp-row"><span>Modéré (&gt;40dB)</span>${bar(active.filter(e=>{const m=studentMean(e);return m!==null&&m>40;}).length,N)}</div>
+      <div class="sp-row"><span>Au moins 1 oreille &gt;20dB</span>${bar(above20,N)}</div>
+    </div>
+  `;
 }
-function clearAll() {
-  soloId = null;
-  selected = new Set();
-  refreshGrid(); drawChart();
+
+function getActiveStudents(){
+  const ids=soloId?[soloId]:[...selected];
+  return withData.filter(e=>ids.includes(e.uid));
 }
 
-/* ── Chart ── */
-const canvas = document.getElementById('chart');
-const ctx = canvas.getContext('2d');
-const wrap = document.getElementById('chart-wrap');
-
-function dims() {
-  const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  return {w, h, dpr};
+// ── INFO BAR ──
+function updateInfoBar(){
+  const active=getActiveStudents();
+  const N=active.length;
+  document.getElementById('ib-shown').textContent=N;
+  document.getElementById('hs-total').textContent=withData.length;
+  document.getElementById('hs-shown').textContent=N;
+  if(!N){ ['ib-above','ib-1krd','ib-1klg','ib-bio','hs-above','hs-mean1k'].forEach(id=>document.getElementById(id).textContent='—'); return; }
+  document.getElementById('ib-above').textContent=active.filter(e=>[...e.rd,...e.lg].some(v=>v!==null&&v>20)).length+'/'+N;
+  document.getElementById('hs-above').textContent=active.filter(e=>[...e.rd,...e.lg].some(v=>v!==null&&v>20)).length+'/'+N;
+  const fi=FREQS.indexOf(1000);
+  const rdV=active.map(e=>e.rd[fi]).filter(v=>v!==null);
+  const lgV=active.map(e=>e.lg[fi]).filter(v=>v!==null);
+  const rdM=rdV.length?(rdV.reduce((a,b)=>a+b,0)/rdV.length).toFixed(1):null;
+  const lgM2=lgV.length?(lgV.reduce((a,b)=>a+b,0)/lgV.length).toFixed(1):null;
+  document.getElementById('ib-1krd').textContent=(rdM||'—')+(rdM?' dB':'');
+  document.getElementById('ib-1klg').textContent=(lgM2||'—')+(lgM2?' dB':'');
+  document.getElementById('hs-mean1k').textContent=(rdM&&lgM2?(((parseFloat(rdM)+parseFloat(lgM2))/2).toFixed(1)+' dB'):'—');
+  const all=active.flatMap(e=>[...e.rd,...e.lg]).filter(v=>v!==null);
+  document.getElementById('ib-bio').textContent=all.length?(all.reduce((a,b)=>a+b,0)/all.length).toFixed(1)+' dB':'—';
 }
-function margins() { return {t:18, r:14, b:44, l:56}; }
-const fx = (f, x0, pw) => x0 + (Math.log10(f) - Math.log10(250)) / (Math.log10(8000) - Math.log10(250)) * pw;
-const fy = (db, y0, ph) => y0 + (db - DB_MIN) / (DB_MAX - DB_MIN) * ph;
 
-function drawChart() {
-  const {w, h, dpr} = dims();
-  canvas.width = w * dpr; canvas.height = h * dpr;
-  ctx.scale(dpr, dpr);
-  const m = margins();
-  const pw = w - m.l - m.r, ph = h - m.t - m.b;
-  const x0 = m.l, y0 = m.t;
+// ── CHART ──
+const canvas=document.getElementById('chart');
+const ctx=canvas.getContext('2d');
+const wrap=document.getElementById('chart-wrap');
 
-  ctx.clearRect(0, 0, w, h);
+function margins(){ return {t:16,r:12,b:42,l:54}; }
+const fx=(f,x0,pw)=>x0+(Math.log10(f)-Math.log10(250))/(Math.log10(8000)-Math.log10(250))*pw;
+const fy=(db,y0,ph)=>y0+(db-DB_MIN)/(DB_MAX-DB_MIN)*ph;
+
+function drawChart(){
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  canvas.width=W*dpr; canvas.height=H*dpr; ctx.scale(dpr,dpr);
+  const m=margins(),pw=W-m.l-m.r,ph=H-m.t-m.b,x0=m.l,y0=m.t;
+  ctx.clearRect(0,0,W,H);
 
   // Zones
-  if (showZones) {
-    const zs = [
-      {a:-20,b:20,c:'rgba(0,212,255,0.04)',lbl:'Normal (≤20 dB)'},
-      {a:20,b:40,c:'rgba(255,209,102,0.06)',lbl:'Léger'},
-      {a:40,b:70,c:'rgba(255,107,107,0.07)',lbl:'Modéré'},
-      {a:70,b:100,c:'rgba(180,50,50,0.09)',lbl:'Sévère'},
-    ];
-    for (const z of zs) {
-      const yt = fy(z.a,y0,ph), yb = fy(z.b,y0,ph);
-      ctx.fillStyle = z.c; ctx.fillRect(x0, yt, pw, yb-yt);
-      ctx.fillStyle='rgba(80,130,180,0.22)'; ctx.font='8.5px DM Mono,monospace'; ctx.textAlign='left';
-      ctx.fillText(z.lbl, x0+3, yt+10);
-    }
-    // 20 dB line
-    ctx.strokeStyle='rgba(0,212,255,0.15)'; ctx.lineWidth=1.2; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(x0, fy(20,y0,ph)); ctx.lineTo(x0+pw, fy(20,y0,ph)); ctx.stroke();
-    ctx.setLineDash([]);
+  if(opts.zones){
+    [[DB_MIN,20,'rgba(0,212,255,.04)','Normal'],[20,40,'rgba(255,209,102,.06)','Léger'],[40,70,'rgba(255,107,107,.07)','Modéré'],[70,DB_MAX,'rgba(180,50,50,.09)','Sévère']].forEach(([a,b,c,lbl])=>{
+      const yt=fy(a,y0,ph),yb=fy(b,y0,ph);
+      ctx.fillStyle=c; ctx.fillRect(x0,yt,pw,yb-yt);
+      ctx.fillStyle='rgba(80,130,180,.22)'; ctx.font='8px DM Mono,monospace'; ctx.textAlign='left';
+      ctx.fillText(lbl,x0+3,yt+10);
+    });
+    ctx.strokeStyle='rgba(0,212,255,.18)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+    const yn=fy(20,y0,ph); ctx.beginPath(); ctx.moveTo(x0,yn); ctx.lineTo(x0+pw,yn); ctx.stroke(); ctx.setLineDash([]);
   }
 
   // Grid
-  for (let db=DB_MIN; db<=DB_MAX; db+=10) {
-    const y = fy(db,y0,ph);
+  for(let db=DB_MIN;db<=DB_MAX;db+=10){
+    const y=fy(db,y0,ph);
     ctx.strokeStyle='#18253a'; ctx.lineWidth=1; ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x0+pw,y); ctx.stroke();
-    ctx.fillStyle='#3a5570'; ctx.font='9.5px DM Mono,monospace'; ctx.textAlign='right';
-    ctx.fillText(db+'dB', x0-4, y+3.5);
+    ctx.fillStyle='#3a5570'; ctx.font='9px DM Mono,monospace'; ctx.textAlign='right';
+    ctx.fillText(db+'dB',x0-3,y+3.5);
   }
-  for (const f of FREQS) {
-    const x = fx(f,x0,pw);
+  FREQS.forEach(f=>{
+    const x=fx(f,x0,pw);
     ctx.strokeStyle='#18253a'; ctx.setLineDash([3,3]);
-    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+ph); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='#3a5570'; ctx.font='9.5px DM Mono,monospace'; ctx.textAlign='center';
-    ctx.fillText(f>=1000?(f/1000)+'k':f, x, y0+ph+15);
-  }
-  ctx.fillStyle='#2a4060'; ctx.font='10px DM Mono,monospace'; ctx.textAlign='center';
-  ctx.fillText('Fréquence (Hz)', x0+pw/2, y0+ph+32);
-  ctx.save(); ctx.translate(11, y0+ph/2); ctx.rotate(-Math.PI/2);
-  ctx.fillText('Seuil (dB)', 0, 0); ctx.restore();
+    ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y0+ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#3a5570'; ctx.font='9px DM Mono,monospace'; ctx.textAlign='center';
+    ctx.fillText(f>=1000?(f/1000)+'k':f,x,y0+ph+14);
+  });
+  ctx.fillStyle='#2a4060'; ctx.font='9px DM Mono,monospace'; ctx.textAlign='center';
+  ctx.fillText('Fréquence (Hz)',x0+pw/2,y0+ph+30);
+  ctx.save(); ctx.translate(11,y0+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Seuil d\'audibilité (dB)',0,0); ctx.restore();
 
-  if (currentView === 'mean') { drawMeans(x0,y0,pw,ph); return; }
+  if(view==='class_mean'){ drawClassMeans(x0,y0,pw,ph); return; }
 
-  const activeIds = soloId ? [soloId] : [...selected];
+  const active=getActiveStudents();
 
   // Dim non-selected
-  if (!soloId) {
-    for (const e of RAW) {
-      if (hasData(e) && !selected.has(e.id)) drawLines(e, x0, y0, pw, ph, 0.03, false);
-    }
-  }
-
-  // Active lines
-  for (const e of RAW) {
-    if (!hasData(e) || !activeIds.includes(e.id)) continue;
-    const hov = e.id === hoveredId;
-    const n = activeIds.length;
-    const alpha = hov ? 1 : (n === 1 ? 0.9 : n <= 4 ? 0.75 : 0.55);
-    drawLines(e, x0, y0, pw, ph, alpha, hov || n <= 5);
-  }
-}
-
-function drawLines(e, x0, y0, pw, ph, alpha, thick) {
-  const c = color(e.id);
-  const sides = currentView==='all'?['rd','lg']:currentView==='right'?['rd']:['lg'];
-  for (const side of sides) {
-    const data = e[side];
-    const pts = FREQS.map((f,i) => data[i]!==null ? {x:fx(f,x0,pw), y:fy(data[i],y0,ph), v:data[i]} : null).filter(Boolean);
-    if (pts.length < 2) continue;
-
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = c;
-    ctx.lineWidth = thick ? 2 : 1;
-    ctx.setLineDash(side==='lg' ? [5,3] : []);
-    ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.stroke(); ctx.setLineDash([]);
-
-    for (const p of pts) {
-      ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = thick ? 1.5 : 1;
-      if (side === 'rd') {
-        ctx.beginPath(); ctx.arc(p.x, p.y, thick ? 3.5 : 2, 0, Math.PI*2); ctx.fill();
-      } else {
-        const r = thick ? 4 : 2.5;
-        ctx.beginPath();
-        ctx.moveTo(p.x-r, p.y-r); ctx.lineTo(p.x+r, p.y+r);
-        ctx.moveTo(p.x+r, p.y-r); ctx.lineTo(p.x-r, p.y+r);
-        ctx.stroke();
-      }
-    }
-
-    if (showLabels && thick) {
-      ctx.font = '9px DM Mono,monospace'; ctx.fillStyle = c; ctx.textAlign = 'left';
-      ctx.globalAlpha = Math.min(alpha * 1.2, 1);
-      ctx.fillText('É'+e.id, pts[pts.length-1].x+6, pts[pts.length-1].y-4);
-    }
-  }
-  ctx.globalAlpha = 1;
-}
-
-function drawMeans(x0,y0,pw,ph) {
-  const activeIds = soloId ? [soloId] : [...selected];
-  const active = RAW.filter(e => activeIds.includes(e.id) && hasData(e));
-  if (!active.length) return;
-  const sides = currentView==='all'?['rd','lg']:currentView==='right'?['rd']:['lg'];
-  const cs = ['#00d4ff','#ff6b6b'], dashes = [[],[5,3]], labels=['Droite (moy.)','Gauche (moy.)'];
-  for (let s=0;s<sides.length;s++) {
-    const key = sides[s];
-    const means = FREQS.map((_,i) => {
-      const vs = active.map(e=>e[key][i]).filter(v=>v!==null);
-      return vs.length ? vs.reduce((a,b)=>a+b,0)/vs.length : null;
+  if(!soloId){
+    withData.forEach(e=>{
+      if(!selected.has(e.uid)) drawLines(e,x0,y0,pw,ph,0.03,false);
     });
-    const pts = FREQS.map((f,i) => means[i]!==null ? {x:fx(f,x0,pw),y:fy(means[i],y0,ph),v:means[i]} : null).filter(Boolean);
-    if (pts.length<2) continue;
-    ctx.strokeStyle=cs[s]; ctx.lineWidth=2.5; ctx.setLineDash(dashes[s]);
-    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
-    for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x,pts[i].y);
-    ctx.stroke(); ctx.setLineDash([]);
-    for (const p of pts) {
-      ctx.beginPath(); ctx.arc(p.x,p.y,4.5,0,Math.PI*2); ctx.fillStyle=cs[s]; ctx.fill();
-      ctx.fillStyle='#000'; ctx.font='bold 8px DM Mono'; ctx.textAlign='center';
-      ctx.fillText(Math.round(p.v), p.x, p.y-8);
-    }
   }
-  // mini legend
-  const lx=x0+8, ly=y0+8;
-  for (let i=0;i<sides.length;i++) {
-    ctx.strokeStyle=cs[i]; ctx.setLineDash(dashes[i]); ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(lx,ly+i*16+5); ctx.lineTo(lx+16,ly+i*16+5); ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle='#cde'; ctx.font='10px DM Mono'; ctx.textAlign='left';
-    ctx.fillText(labels[i], lx+20, ly+i*16+9);
-  }
+
+  // Active
+  active.forEach(e=>{
+    const hov=e.uid===hoverId;
+    const n=active.length;
+    const alpha=hov?1:(n===1?.95:n<=5?.75:.5);
+    drawLines(e,x0,y0,pw,ph,alpha,hov||n<=6);
+  });
 }
 
-/* ── Controls ── */
-function setView(v) {
-  currentView = v;
-  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['all','right','left','mean'][i]===v));
+function drawLines(e,x0,y0,pw,ph,alpha,thick){
+  const c=color(e);
+  const sides=view==='all'?['rd','lg']:view==='right'?['rd']:view==='left'?['lg']:['rd','lg'];
+  if(view==='mean_ear'){
+    // draw binaural mean
+    const pts=FREQS.map((f,i)=>{
+      const r=e.rd[i],l=e.lg[i];
+      const v=(r!==null&&l!==null)?(r+l)/2:(r!==null?r:l);
+      return v!==null?{x:fx(f,x0,pw),y:fy(v,y0,ph),v}:null;
+    }).filter(Boolean);
+    if(pts.length<2) return;
+    ctx.globalAlpha=alpha; ctx.strokeStyle=c; ctx.lineWidth=thick?2:1; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke();
+    if(opts.dots) pts.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x,p.y,thick?3.5:2,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); });
+    if(opts.labels&&thick){ ctx.font='8px DM Mono'; ctx.fillStyle=c; ctx.textAlign='left'; ctx.fillText('É'+e.id,pts[pts.length-1].x+5,pts[pts.length-1].y-4); }
+    ctx.globalAlpha=1; return;
+  }
+  sides.forEach(side=>{
+    const data=e[side];
+    const pts=FREQS.map((f,i)=>data[i]!==null?{x:fx(f,x0,pw),y:fy(data[i],y0,ph),v:data[i]}:null).filter(Boolean);
+    if(pts.length<2) return;
+    ctx.globalAlpha=alpha; ctx.strokeStyle=c; ctx.lineWidth=thick?1.8:1;
+    ctx.setLineDash(side==='lg'?[5,3]:[]);
+    ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+    pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.setLineDash([]);
+    if(opts.dots) pts.forEach(p=>{
+      ctx.fillStyle=c; ctx.strokeStyle=c; ctx.lineWidth=thick?1.5:1;
+      if(side==='rd'){ ctx.beginPath(); ctx.arc(p.x,p.y,thick?3.5:2,0,Math.PI*2); ctx.fill(); }
+      else{ const r=thick?4:2.5; ctx.beginPath(); ctx.moveTo(p.x-r,p.y-r); ctx.lineTo(p.x+r,p.y+r); ctx.moveTo(p.x+r,p.y-r); ctx.lineTo(p.x-r,p.y+r); ctx.stroke(); }
+    });
+    if(opts.labels&&thick&&side==='rd'){ ctx.font='8px DM Mono'; ctx.fillStyle=c; ctx.textAlign='left'; ctx.globalAlpha=Math.min(alpha*1.3,1); ctx.fillText('É'+e.id,pts[pts.length-1].x+5,pts[pts.length-1].y-4); }
+    ctx.globalAlpha=1;
+  });
+}
+
+function drawClassMeans(x0,y0,pw,ph){
+  const classes=['104/109','111','108'];
+  const sides=view==='all'?['rd','lg']:view==='right'?['rd']:view==='left'?['lg']:['rd','lg'];
+  let ly=y0+10;
+  classes.forEach(cls=>{
+    const group=withData.filter(e=>e.class===cls&&classVis[cls]);
+    if(!group.length) return;
+    const c=classColor[cls];
+    sides.forEach((side,si)=>{
+      const means=FREQS.map((_,i)=>{
+        const vs=group.map(e=>e[side][i]).filter(v=>v!==null);
+        return vs.length?vs.reduce((a,b)=>a+b,0)/vs.length:null;
+      });
+      const pts=FREQS.map((f,i)=>means[i]!==null?{x:fx(f,x0,pw),y:fy(means[i],y0,ph),v:means[i]}:null).filter(Boolean);
+      if(pts.length<2) return;
+      ctx.strokeStyle=c; ctx.lineWidth=2.5; ctx.setLineDash(si===1?[5,3]:[]);
+      ctx.beginPath(); ctx.moveTo(pts[0].x,pts[0].y);
+      pts.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.stroke(); ctx.setLineDash([]);
+      pts.forEach(p=>{
+        ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fillStyle=c; ctx.fill();
+        ctx.fillStyle='#000'; ctx.font='bold 8px DM Mono'; ctx.textAlign='center';
+        ctx.fillText(Math.round(p.v),p.x,p.y-7);
+      });
+    });
+    // legend
+    ctx.strokeStyle=c; ctx.lineWidth=2; ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(x0+8,ly+4); ctx.lineTo(x0+24,ly+4); ctx.stroke();
+    ctx.fillStyle=c; ctx.font='10px DM Mono'; ctx.textAlign='left';
+    ctx.fillText(`${cls} (n=${group.length})`,x0+28,ly+8);
+    ly+=18;
+  });
+}
+
+// ── CONTROLS ──
+function setView(v){
+  view=v;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['all','right','left','mean_ear','class_mean'][i]===v));
   drawChart();
 }
-function toggleZones()  { showZones  = !showZones;  document.getElementById('btn-zones').classList.toggle('on',showZones);  drawChart(); }
-function toggleLabels() { showLabels = !showLabels; document.getElementById('btn-labels').classList.toggle('on',showLabels); drawChart(); }
-
-/* ── Stats ── */
-function updateStats() {
-  const activeIds = soloId ? [soloId] : [...selected];
-  const active = RAW.filter(e => activeIds.includes(e.id) && hasData(e));
-  document.getElementById('stat0').textContent = active.length;
-  if (!active.length) { ['stat1','stat2','stat3'].forEach(id=>document.getElementById(id).textContent='—'); return; }
-  document.getElementById('stat1').textContent =
-    active.filter(e=>[...e.rd,...e.lg].filter(v=>v!==null).some(v=>v>20)).length+'/'+active.length;
-  const i1k = FREQS.indexOf(1000);
-  const vs = active.flatMap(e=>[e.rd[i1k],e.lg[i1k]]).filter(v=>v!==null);
-  document.getElementById('stat2').textContent = vs.length ? (vs.reduce((a,b)=>a+b,0)/vs.length).toFixed(1)+' dB' : '—';
-  const avg = arr => { const v=arr.filter(x=>x!==null); return v.reduce((a,b)=>a+b,0)/v.length; };
-  const rdA = active.map(e=>avg(e.rd)).reduce((a,b)=>a+b,0)/active.length;
-  const lgA = active.map(e=>avg(e.lg)).reduce((a,b)=>a+b,0)/active.length;
-  document.getElementById('stat3').textContent = rdA>lgA ? 'Droite' : 'Gauche';
+function toggleOpt(k){
+  opts[k]=!opts[k];
+  document.getElementById('btn-'+k).classList.toggle('on',opts[k]);
+  drawChart();
+}
+function setSbTab(t){
+  ['eleves','filtres','stats'].forEach(n=>{
+    document.getElementById('panel-'+n).style.display=n===t?'flex':'none';
+  });
+  document.querySelectorAll('.sb-tab').forEach((b,i)=>b.classList.toggle('active',['eleves','filtres','stats'][i]===t));
+  if(t==='stats') updateStats();
 }
 
-/* ── Tooltip ── */
-const tooltip = document.getElementById('tooltip');
-canvas.addEventListener('mousemove', ev => {
-  const rect = canvas.getBoundingClientRect();
-  const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
-  const m = margins();
-  const pw = canvas.clientWidth-m.l-m.r, ph = canvas.clientHeight-m.t-m.b;
-  const x0=m.l, y0=m.t;
-  const activeIds = soloId ? [soloId] : [...selected];
-
-  let found=null, best=16;
-  for (const e of RAW) {
-    if (!hasData(e) || !activeIds.includes(e.id)) continue;
-    for (const side of ['rd','lg']) {
-      e[side].forEach((v,i) => {
-        if (v===null) return;
-        const d = Math.hypot(mx-fx(FREQS[i],x0,pw), my-fy(v,y0,ph));
-        if (d<best) { best=d; found={e,side,f:FREQS[i],db:v}; }
+// ── TOOLTIP ──
+const tt=document.getElementById('tt');
+canvas.addEventListener('mousemove',ev=>{
+  const rect=canvas.getBoundingClientRect();
+  const mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  const m=margins(),pw=canvas.clientWidth-m.l-m.r,ph=canvas.clientHeight-m.t-m.b;
+  const active=getActiveStudents();
+  let found=null,best=15;
+  active.forEach(e=>{
+    const sides=view==='mean_ear'?['_bio']:view==='all'?['rd','lg']:view==='right'?['rd']:['lg'];
+    sides.forEach(side=>{
+      const data=side==='_bio'?FREQS.map((_,i)=>{const r=e.rd[i],l=e.lg[i];return(r!==null&&l!==null)?(r+l)/2:(r!==null?r:l);}):e[side];
+      FREQS.forEach((f,i)=>{
+        if(data[i]===null||data[i]===undefined) return;
+        const d=Math.hypot(mx-fx(f,m.l,pw),my-fy(data[i],m.t,ph));
+        if(d<best){best=d;found={e,side,f,db:data[i]};}
       });
-    }
-  }
-  if (found) {
-    hoveredId = found.e.id;
-    document.getElementById('tt-name').textContent = `Élève ${found.e.id} · ${found.side==='rd'?'Oreille droite':'Oreille gauche'}`;
-    document.getElementById('tt-body').innerHTML =
-      `${found.f} Hz → <strong style="color:var(--accent)">${found.db} dB</strong><hr class="tt">${found.e.factors}<br>${found.e.duration} · ${found.e.level}`;
-    tooltip.style.left=(ev.clientX+14)+'px';
-    tooltip.style.top=(ev.clientY-10)+'px';
-    tooltip.classList.add('show');
-  } else {
-    hoveredId=null; tooltip.classList.remove('show');
-  }
+    });
+  });
+  if(found){
+    hoverId=found.e.uid;
+    const sideLabel=found.side==='_bio'?'Moy. biaur.':found.side==='rd'?'Oreille droite':'Oreille gauche';
+    document.getElementById('tt-name').textContent=`É${found.e.id} (${found.e.class}) · ${sideLabel}`;
+    document.getElementById('tt-body').innerHTML=`${found.f} Hz → <strong style="color:var(--acc)">${found.db.toFixed(1)} dB</strong><hr class="tt">${found.e.other||'—'}<br>${found.e.duration||'—'} · ${found.e.level||'—'}`;
+    tt.style.left=(ev.clientX+14)+'px'; tt.style.top=(ev.clientY-10)+'px';
+    tt.classList.add('show');
+  } else { hoverId=null; tt.classList.remove('show'); }
   drawChart();
 });
-canvas.addEventListener('mouseleave', () => { hoveredId=null; tooltip.classList.remove('show'); drawChart(); });
+canvas.addEventListener('mouseleave',()=>{ hoverId=null; tt.classList.remove('show'); drawChart(); });
 
-buildGrid(); drawChart();
-window.addEventListener('resize', drawChart);
+// ── INIT ──
+buildGrid(); updateInfoBar(); drawChart();
+window.addEventListener('resize',drawChart);
 </script>
 </body>
 </html>
